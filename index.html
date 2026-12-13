@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Broad Street 1854</title>
+<meta name="claude:search" content="Prova tecnica di un gioco storico a scorrimento laterale: una ragazza in scialle a quadri cammina e corre in una strada di Londra disegnata come una litografia ottocentesca in nero e seppia. Si muove con la tastiera. Prototipo di animazione a marionetta realizzato con Phaser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+<main>
+<h1>Broad Street, agosto 1854</h1>
+<p class="sub">Prova di camminata: Eliza in una via di Soho montata a pezzi</p>
+<div id="stage" tabindex="0"><button id="start">Clicca qui per iniziare</button></div>
+<div class="keys">
+<span><kbd>A</kbd><kbd>D</kbd> o frecce destra e sinistra: camminare</span>
+<span><kbd>W</kbd><kbd>S</kbd> o frecce su e giù: avvicinarsi o allontanarsi (marciapiede e strada)</span>
+<span><kbd>Maiusc</kbd> tenuto premuto: correre</span>
+<span><kbd>Z</kbd>: inquadratura vicina, media o larga</span>
+<span><kbd>E</kbd>: usa o parla (vicino a Danny parli; tenuto premuto vicino alla pompa, pompi l'acqua)</span>
+<span><kbd>Q</kbd>: accende e spegne l'occhio della fattorina (finché è acceso, Eliza commenta ciò che ha vicino)</span>
+<span><kbd>Tab</kbd>: taccuino</span>
+<span>Nei dialoghi: <kbd>1</kbd>–<kbd>4</kbd>, oppure frecce e <kbd>E</kbd> o <kbd>Invio</kbd></span>
+<span><kbd>Spazio</kbd>: saltare (sul barile sotto la grondaia)</span>
+<span><kbd>E</kbd> sul barile, vicino al tubo: arrampicarsi; poi <kbd>W</kbd>/<kbd>S</kbd> per salire e scendere</span>
+</div>
+<p class="note">Prova tecnica. La via è composta da pezzi separati: case, marciapiede e selciato, oggetti. All'incrocio si apre una strada laterale con in fondo il campanile di St Luke.</p>
+</main>
+<footer>Created by Giovanni Boscaino</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="js/dati/tecnici.js"></script>
+<script src="js/dati/giorni.js"></script>
+<script src="js/dati/dialoghi/danny.js"></script>
+<script src="js/dati/luoghi_broad_street.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/scena_strada.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

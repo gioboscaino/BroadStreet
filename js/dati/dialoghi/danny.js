@@ -1,0 +1,50 @@
+// Dialogo con Danny Flynn, lo spazzino dell'angolo tra Broad Street e Cambridge Street.
+//
+// Come si scrive un dialogo:
+// - ogni blocco ha un nome (inizio, lavoro, ...) e una battuta in "dice";
+// - "risposte" sono le scelte di Eliza: "testo" è quello che legge il giocatore,
+//   "va" è il blocco successivo (se manca, il dialogo finisce);
+// - "costo": quanti penny costa quella risposta (compare solo se Eliza li ha);
+// - "nota": quello che Eliza scrive nel taccuino quando si arriva a quel blocco.
+
+DIALOGHI.danny = {
+  nome: 'Danny Flynn',
+
+  inizio: {
+    dice: '«Un penny, signorina, e le dico chi è passato alla pompa stamattina.»',
+    risposte: [
+      { testo: '[Dagli un penny] «Avanti, sentiamo.»', costo: 1, va: 'pagato' },
+      { testo: '«Che ci fai qui tutto il giorno?»', va: 'lavoro' },
+      { testo: '«Non ho soldi da buttare.»', va: 'niente' }
+    ]
+  },
+
+  lavoro: {
+    dice: '«Tengo pulito l\'attraversamento, così le signore non si sporcano le scarpe. Pagano in poche. Però da qui vedo tutto: chi va, chi viene, chi si ferma alla pompa.»',
+    risposte: [
+      { testo: '[Dagli un penny] «Allora dimmi chi è passato.»', costo: 1, va: 'pagato' },
+      { testo: '«Buon lavoro, Danny.»' }
+    ]
+  },
+
+  niente: {
+    dice: '«Senza penny la scopa lavora e la bocca riposa.»'
+  },
+
+  pagato: {
+    dice: '«Le solite. La serva dei Lewis, quelli del numero 40, prima di tutti, col secchio. Un signore ben vestito che riempiva una bottiglia: dice che la porta a una signora di Hampstead, che vuole solo l\'acqua di Broad Street. Quelli della birreria no, loro non vengono mai: hanno il pozzo in casa.»',
+    nota: { id: 'danny1', testo: 'Danny (spazzino all\'angolo di Cambridge St.): alla pompa stamattina la serva dei Lewis (n. 40) col secchio; un signore che porta una bottiglia d\'acqua a una signora di Hampstead. Quelli della birreria non vengono: hanno un pozzo loro.' },
+    risposte: [
+      { testo: '[Un altro penny] «E chi altro?»', costo: 1, va: 'ancora' },
+      { testo: '«Grazie, Danny.»' }
+    ]
+  },
+
+  ancora: {
+    dice: '«Chi altro... ah, sì! Il sindaco in persona. Con la catena d\'oro. Ha bevuto due bicchieri e ha detto che è la migliore acqua di Londra.»',
+    nota: { id: 'danny2', testo: 'Danny dice che alla pompa ha bevuto anche «il sindaco». Quasi certamente se l\'è inventato per il secondo penny.' },
+    risposte: [
+      { testo: '«Il sindaco. Certo.»' }
+    ]
+  }
+};
