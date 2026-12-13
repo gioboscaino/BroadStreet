@@ -1,9 +1,12 @@
 const S=R.S, H=R.H, P=R.P, FX=200;
 const CLK={bottega1:['orologio1',207,330,34],bottega2:['orologio2',190,330,32],birreria2:['orologio3',315,600,40],birreria1:['orologio4',260,560,38],pub1:['orologio5',300,330,20]};
+const PERS={"kit1": {"w": 93, "h": 349, "cx": 41.0}, "kit2": {"w": 179, "h": 336, "cx": 116.5}, "kit3": {"w": 166, "h": 219, "cx": 77.5}, "tom1": {"w": 117, "h": 409, "cx": 51.0}, "tom2": {"w": 194, "h": 347, "cx": 112.0}, "tom3": {"w": 203, "h": 321, "cx": 52.0}};
+// Casa Carter: the room painting (2816x1408 in its own pixels) sits to the right of the street; its floor row 1300 is at GROUND
+const RS=165/650, RX0=Math.round(3456*1.4)+600, RY=Math.round(700-1300*RS), RW=Math.round(2816*RS), RH=Math.round(1408*RS), CASA_PORTA=Math.round(RX0+302*RS), CASA_STRADA=963;
 const GROUND=700, TALL=165, C=TALL/(H*S), SC=1.4, W=Math.round(3456*SC), BASE=GROUND-35, OY=Math.round(BASE-880*SC), ZMIN=BASE+22, ZMAX=Math.round(1135*SC+OY)-15, PQ={"F": 0.3, "s": 0.1064, "foot": [154.5, 374.4], "hole": [114.86999999999999, 87.89999999999999], "spout": [243.6, 205.2], "w": 317, "h": 375, "mw": 318, "mh": 72, "mhole": [284.46, 30.45]}, BAR=[107,160], DANNY_LINES=['Un penny, signorina, e le dico chi è passato stamattina.','Io qui vedo tutti. Quelli della pompa li conosco per nome.','Senza penny la scopa lavora e la bocca riposa.'];
 
 class Street extends Phaser.Scene{
-  preload(){for(const [k,e] of ELIZA_PEZZI)this.load.image(k,'img/eliza/'+k+'.'+e); this.load.image('broad_street','img/broad_street.jpg');
+  preload(){for(const [k,e] of ELIZA_PEZZI)this.load.image(k,'img/eliza/'+k+'.'+e); this.load.image('broad_street','img/broad_street.jpg'); this.load.image('casa_carter','img/casa_carter.jpg'); for(const k in PERS)this.load.image(k,'img/'+k+'.webp');
     for(const k in OB)this.load.image(k,'img/'+k+'.png'); for(const k of ['danny1','danny4'])this.load.image(k,'img/'+k+'.webp'); this.load.image('barile','img/barile.webp'); this.load.image('pompa2','img/pompa2.webp'); this.load.image('maniglia2','img/maniglia2.webp'); for(let i=1;i<=3;i++)this.load.image('j_tubo'+i,'img/tubo'+i+'.webp');}
   create(){
     // ---- the street: one painted scene; lamps and pump are cut out of it so Eliza can pass behind them
@@ -57,8 +60,14 @@ class Street extends Phaser.Scene{
         {x:R(407*SC), bot:baker.y, botRoof:baker, top:tall, side:-1},       // tall house's pipe: from the baker's roof to the higher roof on the left
         {x:R(724*SC), bot:baker.y, botRoof:baker, top:right, side:1}];      // short pipe: from the baker's roof to the higher roof on the right
       this.pipeHint=framed(this,bx,GROUND-bh-180,'E: arrampicati').setDepth(5000).setVisible(false);}
+    // ---- Casa Carter
+    this.add.image(RX0,RY,'casa_carter').setOrigin(0).setDisplaySize(RW,RH).setDepth(-3000);
+    const npc=(id,ox,keys,hgt,face)=>{const n={id,x:Math.round(RX0+ox*RS),y:GROUND+12,keys,face,img:this.add.image(0,0,keys[0]).setDepth(GROUND+12)};
+      n.s=hgt/PERS[keys[0]].h; n.hint=framed(this,n.x,n.y-hgt-12,'E: parla').setDepth(5000).setVisible(false); this.npcs.push(n); return n;};
+    this.npcs=[]; npc('tom',1730,['tom1','tom1'],186,-1); npc('kit',2330,['kit1','kit2'],132,-1);
+    this.doorHint=framed(this,0,0,'').setDepth(5000).setVisible(false);
     // place names: shown at the top of the screen when Eliza enters a stretch of street
-    this.places=[{name:'Broad Street',x0:0,x1:1500*SC},{name:'Cambridge Street',x0:1560*SC,x1:2010*SC},{name:'Broad Street',x0:2060*SC,x1:W}];
+    this.places=[{name:'Broad Street',x0:0,x1:1500*SC},{name:'Cambridge Street',x0:1560*SC,x1:2010*SC},{name:'Broad Street',x0:2060*SC,x1:W},{name:'Casa Carter',x0:RX0,x1:RX0+RW}];
     this.placeNow=-1;
     this.placeTxt=this.add.text(640,46,'',{fontFamily:'"IM Fell English", Georgia, serif',fontSize:'34px',fontStyle:'italic',color:'#2a2018',stroke:'#efe3c8',strokeThickness:6})
       .setOrigin(.5).setScrollFactor(0).setDepth(9000).setAlpha(0);
@@ -80,8 +89,8 @@ class Street extends Phaser.Scene{
     this.dir=-1; this.phase=0; this.t=0; this.amp=0; this.runA=0; this.vy=0; this.air=false; this.airA=0; this.land=0;
     cam.setBounds(0,OY,W,Math.round(1152*SC)); this.zooms=[1.1,.9,.6]; this.zi=1; cam.setZoom(this.zooms[1]); cam.setRoundPixels(false);
     cam.startFollow(this.e,false,.09,.06);
-    this.k=this.input.keyboard.addKeys('A,D,W,S,E,Q,TAB,ESC,ENTER,ONE,TWO,THREE,FOUR,LEFT,RIGHT,UP,DOWN,SHIFT,SPACE,Z'); this.input.keyboard.addCapture('TAB,SPACE,UP,DOWN'); this.gy=GROUND; this.ds=1;
-    this.spots=SPOTS(this); this.buildUI();
+    this.k=this.input.keyboard.addKeys('A,D,W,S,E,Q,TAB,ESC,ENTER,ONE,TWO,THREE,FOUR,LEFT,RIGHT,UP,DOWN,SHIFT,SPACE,Z'); this.input.keyboard.addCapture('TAB,SPACE,UP,DOWN'); this.gy=GROUND; this.ds=1; this.loc='strada'; this.xmin=70; this.xmax=W-70; this.zmin=ZMIN; this.zmax=ZMAX;
+    this.spots=SPOTS(this).concat(SPOTS_CASA(this)); this.buildUI();
   }
   clockFace(x,cy,R,d,square){ // ticks drawn on the blank face; hands redrawn every frame with the game time
     const g=this.add.graphics().setDepth(d), ink=0x2a2018;
@@ -95,7 +104,15 @@ class Street extends Phaser.Scene{
     const I=OR[k], s=size/I.r; this.add.image(x,y,k).setOrigin(I.fx/I.w,I.fy/I.h).setScale(s).setDepth(d);
     this.clockFace(x,y,size*.97,d+.05);}
 
-  frozen(){return !!(this.dlg||this.book);}
+  setLoc(loc,instant){const cam=this.cameras.main, go=()=>{
+      this.loc=loc; this.onRoof=null; this.climb=null; this.air=false; this.vy=0;
+      if(loc==='casa'){this.xmin=RX0+51; this.xmax=RX0+RW-35; this.zmin=Math.round(RY+1280*RS); this.zmax=Math.round(RY+1392*RS);
+        cam.setBounds(RX0,RY,RW,RH); cam.setZoom(2); if(!instant){this.e.x=CASA_PORTA+20; this.gy=this.fy=this.zmin+10; this.dir=1;}}
+      else {this.xmin=70; this.xmax=W-70; this.zmin=ZMIN; this.zmax=ZMAX; cam.setBounds(0,OY,W,Math.round(1152*SC)); cam.setZoom(this.zooms[this.zi]);
+        if(!instant){this.e.x=CASA_STRADA; this.gy=this.fy=GROUND; this.dir=-1;}}
+      cam.startFollow(this.e,false,.09,.06); cam.centerOn(this.e.x,this.gy-80); this.save();};
+    if(instant){go();return;} this.busy=true; cam.fadeOut(260,20,16,12); cam.once('camerafadeoutcomplete',()=>{go(); cam.fadeIn(320,20,16,12); this.busy=false;});}
+  frozen(){return !!(this.dlg||this.book||this.busy);}
   buildUI(){
     const F='"IM Fell English", Georgia, serif', ink='#2a2018', paper=0xefe3c8;
     this.ui=this.add.layer(); this.cameras.main.ignore(this.ui);
@@ -128,21 +145,21 @@ class Street extends Phaser.Scene{
     this.bookTxt=T(315,126,'',{fontSize:'19px',lineSpacing:9,wordWrap:{width:750}});
     this.notes=[]; this.openBook(false); this.restore(); this.time.addEvent({delay:10000,loop:true,callback:()=>this.save()});
   }
-  save(){try{localStorage.setItem('broadstreet-partita',JSON.stringify({v:1,notes:this.notes,pennies:this.pennies,gameMin:this.gameMin,day:this.day,x:this.e.x,gy:this.gy}));}catch(e){}}
+  save(){try{localStorage.setItem('broadstreet-partita',JSON.stringify({v:1,notes:this.notes,pennies:this.pennies,gameMin:this.gameMin,day:this.day,x:this.e.x,gy:this.gy,loc:this.loc}));}catch(e){}}
   restore(){try{const d=JSON.parse(localStorage.getItem('broadstreet-partita')||'null'); if(!d||d.v!==1)return;
-    this.notes=d.notes||[]; this.pennies=d.pennies; this.gameMin=d.gameMin; this.day=d.day||0; this.e.x=d.x; this.gy=this.fy=d.gy;}catch(e){}}
+    this.notes=d.notes||[]; this.pennies=d.pennies; this.gameMin=d.gameMin; this.day=d.day||0; this.e.x=d.x; this.gy=this.fy=d.gy; if(d.loc==='casa')this.setLoc('casa',true);}catch(e){}}
   stamp(){const h=Math.floor(this.gameMin/60)%24, m=Math.floor(this.gameMin%60); return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
   note(id,text){if(this.notes.some(n=>n.id===id))return; this.notes.push({id,text,when:DAYS[this.day]+', '+this.stamp()});
     this.save(); this.toast.setText('✎ annotato nel taccuino'); this.tweens.killTweensOf(this.toast); this.toast.setAlpha(1); this.tweens.add({targets:this.toast,alpha:0,delay:1800,duration:700});}
   openBook(on){this.book=on; this.bookG.forEach(o=>o.setVisible(on)); this.bookTxt.setVisible(on);
     if(on)this.bookTxt.setText(this.notes.length?this.notes.map(n=>'— '+n.when+'\n   '+n.text).join('\n\n'):'(ancora vuoto)');}
   showDlg(on){this.dBox.forEach(o=>o.setVisible(on)); this.hudKeys.setVisible(!on); if(this.eyeTxt)this.eyeTxt.setVisible(!on&&this.eyeOn&&this.eyeLast!==undefined); this.dChoices.forEach(o=>o.setVisible(on&&!!o.text));}
-  talk(who){this.dlg={tree:DIALOGHI[who],node:'inizio'}; this.renderDlg();
-    const cam=this.cameras.main, o=who==='danny'?this.danny:null, mx=o?(this.e.x+o.x)/2:this.e.x, Z=1.9;
+  talk(who){this.dlg={who,tree:DIALOGHI[who],node:'inizio'}; this.renderDlg();
+    const cam=this.cameras.main, o=who==='danny'?this.danny:this.npcs.find(n=>n.id===who), mx=o?(this.e.x+o.x)/2:this.e.x, Z=this.loc==='casa'?2.9:1.9;
     this.camBack=cam.zoom; cam.stopFollow(); cam.zoomTo(Z,500,'Sine.easeInOut');
     cam.pan(mx,this.gy-(470-360)/Z-25,500,'Sine.easeInOut');}       // speakers in the upper part, the text box below them
   endTalk(){this.dlg=null; this.showDlg(false); const cam=this.cameras.main;
-    cam.zoomTo(this.camBack||this.zooms[this.zi],450,'Sine.easeInOut'); this.time.delayedCall(460,()=>{if(!this.dlg)cam.startFollow(this.e,false,.09,.06);});}
+    cam.zoomTo(this.loc==='casa'?2:(this.camBack||this.zooms[this.zi]),450,'Sine.easeInOut'); this.time.delayedCall(460,()=>{if(!this.dlg)cam.startFollow(this.e,false,.09,.06);});}
   renderDlg(){const d=this.dlg, n=d.tree[d.node]; if(n.nota)this.note(n.nota.id,n.nota.testo);
     this.dBox[1].setText(n.chi||d.tree.nome); this.dBox[2].setText(n.dice);
     d.opts=(n.risposte||[{testo:'(Saluta e vai)'}]).filter(o=>!o.costo||this.pennies>=o.costo).map(o=>({t:o.testo,go:o.va,costo:o.costo||0}));
@@ -193,6 +210,18 @@ class Street extends Phaser.Scene{
           for(let i=0;i<=10;i++){const yy=p.sy+(bot-p.sy)*i/10, xx=p.sx-1+Math.sin(t*23+i*1.7)*1.1*f*i/10; i?g.lineTo(xx,yy):g.moveTo(xx,yy);} g.strokePath();}
         for(let k=0;k<3;k++){const u=((t*1.6+k/3)%1), r=4+u*22*f; g.lineStyle(1.2,0x5d6e72,(1-u)*.7*f); g.strokeEllipse(p.sx,bot,r*2,r*.5);}
         for(let k=0;k<4;k++){const u=((t*3+k/4)%1), dx=(k%2?1:-1)*(3+u*12), dy=-Math.sin(u*Math.PI)*9*f; g.fillStyle(0xe9f0ee,(1-u)*f).fillCircle(p.sx+dx,bot+dy,1.4);}}}
+    { // doors between Broad Street and Casa Carter
+      const free=!this.frozen()&&!this.air&&!this.climb&&!this.onRoof; let door=null;
+      if(this.loc==='strada'&&free&&Math.abs(this.e.x-CASA_STRADA)<40&&this.gy<GROUND+25)door={x:CASA_STRADA,y:BASE-150,t:'E: entra in casa',to:'casa'};
+      if(this.loc==='casa'&&free&&Math.abs(this.e.x-CASA_PORTA)<45)door={x:CASA_PORTA,y:GROUND-200,t:'E: esci in strada',to:'strada'};
+      this.doorHint.setVisible(!!door); if(door){this.doorHint.setText(door.t).setPosition(door.x,door.y); if(this.eDown){this.eDown=false; this.doorHint.setVisible(false); this.setLoc(door.to);}}}
+    for(const n of this.npcs){ // people at home
+      const dx=this.e.x-n.x, near=this.loc==='casa'&&Math.abs(dx)<(n.near?80:60)&&!this.air; n.near=near;
+      const talking=this.dlg&&this.dlg.who===n.id; if(near||talking){if(dx>20)n.face=1; else if(dx<-20)n.face=-1;}
+      const key=talking?n.keys[1]:n.keys[0], I=PERS[key];
+      if(key!==n.key||n.face!==n.lf){n.key=key; n.lf=n.face; n.img.setTexture(key).setOrigin(I.cx/I.w,1).setScale(n.face<0?n.s:-n.s,n.s).setPosition(n.x,n.y);}
+      n.hint.setVisible(near&&!this.frozen());
+      if(near&&!this.frozen()&&this.eDown){this.eDown=false; this.talk(n.id);}}
     if(this.danny){const d=this.danny, dt2=Math.min(dms/1000,.05); d.t+=dt2; d.say=Math.max(0,d.say-dt2);
       const dx=this.e.x-d.x, dz=Math.abs(this.gy-d.y), near=d.near?(Math.abs(dx)<170&&dz<90&&!this.air):(Math.abs(dx)<140&&dz<70&&!this.air); d.near=near;   // hysteresis: no flicker at the edge
       if(near&&!this.frozen()&&this.eDown){this.eDown=false; this.talk('danny');}
@@ -226,8 +255,8 @@ class Street extends Phaser.Scene{
     {const m=this.gameMin; for(const c of this.clocks){const h=c.hands, ha=(m/720)*Math.PI*2, ma=(m%60)/60*Math.PI*2; h.clear();
       h.lineStyle(Math.max(2.5,c.R*.1),0x2a2018).lineBetween(c.x,c.cy,c.x+Math.sin(ha)*c.R*.5,c.cy-Math.cos(ha)*c.R*.5);
       h.lineStyle(Math.max(1.5,c.R*.055),0x2a2018).lineBetween(c.x,c.cy,c.x+Math.sin(ma)*c.R*.78,c.cy-Math.cos(ma)*c.R*.78); h.fillStyle(0x2a2018).fillCircle(c.x,c.cy,Math.max(2,c.R*.07));}}
-    {const cam=this.cameras.main; if(Phaser.Input.Keyboard.JustDown(this.k.Z)){this.zi=(this.zi+1)%3;cam.zoomTo(this.zooms[this.zi],450,'Sine.easeInOut');}
-     cam.followOffset.y=.32*720/cam.zoom;}
+    {const cam=this.cameras.main; if(Phaser.Input.Keyboard.JustDown(this.k.Z)&&this.loc==='strada'){this.zi=(this.zi+1)%3;cam.zoomTo(this.zooms[this.zi],450,'Sine.easeInOut');}
+     cam.followOffset.y=this.loc==='strada'?.32*720/cam.zoom:0;}
     const dt=Math.min(dms/1000,.05), k=this.k; this.t+=dt;
     const fz=this.frozen(), l=!fz&&(k.A.isDown||k.LEFT.isDown), r=!fz&&(k.D.isDown||k.RIGHT.isDown);
     const mv=(r?1:0)-(l?1:0), mz=fz?0:((k.S.isDown||k.DOWN.isDown)?1:0)-((k.W.isDown||k.UP.isDown)?1:0), moving=mv!==0||mz!==0, run=!fz&&k.SHIFT.isDown&&moving;
@@ -254,13 +283,13 @@ class Street extends Phaser.Scene{
       if(mz<0&&this.fy<=p.top.y+40){this.climb=null;this.onRoof=p.top;this.fy=p.top.y;this.e.x=Phaser.Math.Clamp(p.x+p.side*30,p.top.x0,p.top.x1);this.dir=p.side;this.land=1;}
       else if(mz>0&&this.fy>=p.bot){this.climb=null;this.fy=p.bot;this.land=1;
         if(p.botRoof){this.onRoof=p.botRoof;this.e.x=Phaser.Math.Clamp(p.x,p.botRoof.x0+6,p.botRoof.x1);}}
-    } else if(mv!==0){let nx=Phaser.Math.Clamp(this.e.x+mv*speed*dt,this.onRoof?this.onRoof.x0:70,this.onRoof?this.onRoof.x1:W-70);
+    } else if(mv!==0){let nx=Phaser.Math.Clamp(this.e.x+mv*speed*dt,this.onRoof?this.onRoof.x0:this.xmin,this.onRoof?this.onRoof.x1:this.xmax);
       for(const o of this.obs)if(near(o)&&Math.abs(nx-o.x)<o.w/2+HW&&this.fy>o.top+3){
         nx=o.x-Math.sign(o.x-this.e.x)*(o.w/2+HW);
       }
       this.e.x=nx;}
     if(this.fy===undefined)this.fy=GROUND;
-    if(mz!==0&&!this.climb&&!this.onRoof&&!onBarrel){const ng=Phaser.Math.Clamp(this.gy+mz*speed*1.1*dt,ZMIN,ZMAX), d=ng-this.gy; this.gy=ng; this.fy+=d; if(this.y0!==undefined)this.y0+=d;}
+    if(mz!==0&&!this.climb&&!this.onRoof&&!onBarrel){const ng=Phaser.Math.Clamp(this.gy+mz*speed*1.1*dt,this.zmin,this.zmax), d=ng-this.gy; this.gy=ng; this.fy+=d; if(this.y0!==undefined)this.y0+=d;}
     this.ds=1+(this.gy-GROUND)*.0011;
     const jumpKey=!fz&&Phaser.Input.Keyboard.JustDown(k.SPACE);
     if(!this.air&&!this.pre&&!this.climb&&jumpKey)this.pre=.08;
