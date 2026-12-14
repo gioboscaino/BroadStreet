@@ -2,7 +2,7 @@ const S=R.S, H=R.H, P=R.P, FX=200;
 const CLK={bottega1:['orologio1',207,330,34],bottega2:['orologio2',190,330,32],birreria2:['orologio3',315,600,40],birreria1:['orologio4',260,560,38],pub1:['orologio5',300,330,20]};
 const PERS={"kit1": {"w": 93, "h": 349, "cx": 41.0}, "kit2": {"w": 179, "h": 336, "cx": 116.5}, "kit3": {"w": 166, "h": 219, "cx": 77.5}, "tom1": {"w": 117, "h": 409, "cx": 51.0}, "tom2": {"w": 194, "h": 347, "cx": 112.0}, "tom3": {"w": 203, "h": 321, "cx": 52.0}};
 // Casa Carter: the room painting (2816x1408 in its own pixels) sits to the right of the street; its floor row 1300 is at GROUND
-const RS=165/650, RX0=Math.round(3456*1.4)+600, RY=Math.round(700-1300*RS), RW=Math.round(2816*RS), RH=Math.round(1408*RS), CASA_PORTA=Math.round(RX0+302*RS), CASA_STRADA=963;
+const SEAT=[1385,1222], RS=165/650, RX0=Math.round(3456*1.4)+600, RY=Math.round(700-1300*RS), RW=Math.round(2816*RS), RH=Math.round(1408*RS), CASA_PORTA=Math.round(RX0+302*RS), CASA_STRADA=963;
 const GROUND=700, TALL=165, C=TALL/(H*S), SC=1.4, W=Math.round(3456*SC), BASE=GROUND-35, OY=Math.round(BASE-880*SC), ZMIN=BASE+22, ZMAX=Math.round(1135*SC+OY)-15, PQ={"F": 0.3, "s": 0.1064, "foot": [154.5, 374.4], "hole": [114.86999999999999, 87.89999999999999], "spout": [243.6, 205.2], "w": 317, "h": 375, "mw": 318, "mh": 72, "mhole": [284.46, 30.45]}, BAR=[107,160], DANNY_LINES=['Un penny, signorina, e le dico chi è passato stamattina.','Io qui vedo tutti. Quelli della pompa li conosco per nome.','Senza penny la scopa lavora e la bocca riposa.'];
 
 class Street extends Phaser.Scene{
@@ -112,6 +112,8 @@ class Street extends Phaser.Scene{
         if(!instant){this.e.x=CASA_STRADA; this.gy=this.fy=GROUND; this.dir=-1;}}
       cam.startFollow(this.e,false,.09,.06); cam.centerOn(this.e.x,this.gy-80); this.save();};
     if(instant){go();return;} this.busy=true; cam.fadeOut(260,20,16,12); cam.once('camerafadeoutcomplete',()=>{go(); cam.fadeIn(320,20,16,12); this.busy=false;});}
+  npcDo(who,what){const n=this.npcs.find(q=>q.id===who); if(!n)return;
+    if(what==='siede'&&!n.seat){n.seat=true; n.key=null; n.x=Math.round(RX0+SEAT[0]*RS)+25; n.hint.setPosition(n.x,Math.round(RY+SEAT[1]*RS)-160); n.img.setDepth(Math.round(RY+SEAT[1]*RS));}}           // Tom sits down in his armchair
   frozen(){return !!(this.dlg||this.book||this.busy);}
   buildUI(){
     const F='"IM Fell English", Georgia, serif', ink='#2a2018', paper=0xefe3c8;
@@ -160,13 +162,13 @@ class Street extends Phaser.Scene{
     cam.pan(mx,this.gy-(470-360)/Z-25,500,'Sine.easeInOut');}       // speakers in the upper part, the text box below them
   endTalk(){this.dlg=null; this.showDlg(false); const cam=this.cameras.main;
     cam.zoomTo(this.loc==='casa'?2:(this.camBack||this.zooms[this.zi]),450,'Sine.easeInOut'); this.time.delayedCall(460,()=>{if(!this.dlg)cam.startFollow(this.e,false,.09,.06);});}
-  renderDlg(){const d=this.dlg, n=d.tree[d.node]; if(n.nota)this.note(n.nota.id,n.nota.testo);
+  renderDlg(){const d=this.dlg, n=d.tree[d.node]; if(n.nota)this.note(n.nota.id,n.nota.testo); if(n.azione)this.npcDo(d.who,n.azione);
     this.dBox[1].setText(n.chi||d.tree.nome); this.dBox[2].setText(n.dice);
-    d.opts=(n.risposte||[{testo:'(Saluta e vai)'}]).filter(o=>!o.costo||this.pennies>=o.costo).map(o=>({t:o.testo,go:o.va,costo:o.costo||0}));
+    d.opts=(n.risposte||[{testo:'(Saluta e vai)'}]).filter(o=>!o.costo||this.pennies>=o.costo).map(o=>({t:o.testo,go:o.va,costo:o.costo||0,azione:o.azione}));
     let y=537+this.dBox[2].height+10; this.dChoices.forEach((c,i)=>{const o=d.opts[i]; c.setText(o?(i+1)+'. '+o.t:''); c.setY(y); if(o)y+=c.height+3;});
     d.sel=0; this.showDlg(true); this.markSel();}
   markSel(){this.dChoices.forEach((c,i)=>c.setColor(i===this.dlg.sel?'#2a2018':'#7a6550').setFontStyle(i===this.dlg.sel?'bold':''));}
-  choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo; this.save();
+  choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo; if(o.azione)this.npcDo(d.who,o.azione); this.save();
     if(o.go){d.node=o.go; this.renderDlg();} else this.endTalk();}
   eye(on){this.eyeOn=on; this.eyeLast=undefined; this.eyeTag.setVisible(on); this.eyeVig.setVisible(on); if(!on)this.eyeTxt.setVisible(false);}
   look(){ // while the eye is on: Eliza comments on what is closest; most things are just things
@@ -218,8 +220,8 @@ class Street extends Phaser.Scene{
     for(const n of this.npcs){ // people at home
       const dx=this.e.x-n.x, near=this.loc==='casa'&&Math.abs(dx)<(n.near?80:60)&&!this.air; n.near=near;
       const talking=this.dlg&&this.dlg.who===n.id; if(near||talking){if(dx>20)n.face=1; else if(dx<-20)n.face=-1;}
-      const key=talking?n.keys[1]:n.keys[0], I=PERS[key];
-      if(key!==n.key||n.face!==n.lf){n.key=key; n.lf=n.face; n.img.setTexture(key).setOrigin(I.cx/I.w,1).setScale(n.face<0?n.s:-n.s,n.s).setPosition(n.x,n.y);}
+      if(n.seat){n.face=-1;} const key=n.seat?'tom3':(talking?n.keys[1]:n.keys[0]), I=PERS[key];
+      if(key!==n.key||n.face!==n.lf){n.key=key; n.lf=n.face; const px=n.seat?Math.round(RX0+SEAT[0]*RS):n.x, py=n.seat?Math.round(RY+SEAT[1]*RS):n.y; n.img.setTexture(key).setOrigin(I.cx/I.w,1).setScale(n.face<0?n.s:-n.s,n.s).setPosition(px,py);}
       n.hint.setVisible(near&&!this.frozen());
       if(near&&!this.frozen()&&this.eDown){this.eDown=false; this.talk(n.id);}}
     if(this.danny){const d=this.danny, dt2=Math.min(dms/1000,.05); d.t+=dt2; d.say=Math.max(0,d.say-dt2);
