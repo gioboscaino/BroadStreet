@@ -32,7 +32,7 @@ DIALOGHI.tom = {
   },
 
   crane: {
-    dice: '«Parla bene, quello. Paga il sabato e non sbaglia mai un penny. Dice che se togliamo il marcio dalle cantine la malattia non arriva, e la gente di Soho dorme tranquilla.» Ci pensa un momento. «Una pala in mano non l\'ha mai tenuta. Ma la paga è buona, e di questi tempi non si sputa sopra a niente.»',
+    dice: '«Parla bene, quello. Paga il sabato e non sbaglia mai un penny.» Abbassa la voce. «Dicono che a sud del fiume, a Southwark, il colera si porta via famiglie intere. Il signor Crane dice che se togliamo il marcio dalle cantine, qui non arriva, e la gente di Soho dorme tranquilla.» Ci pensa un momento. «Una pala in mano non l\'ha mai tenuta. Ma la paga è buona, e di questi tempi non si sputa sopra a niente.»',
     risposte: [
       { testo: '«E Ned?»', va: 'ned' },
       { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
