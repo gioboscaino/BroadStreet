@@ -3,6 +3,9 @@
 
 DIALOGHI.kit = {
   nome: 'Kit Carter',
+  ripresa: '«Ehi, prima non avevi finito di ascoltarmi!»',
+  altro: '«Lo sai cos\'altro?»',
+  finito: 'Kit sbadiglia fino a farsi lacrimare gli occhi. «Domani ti racconto il resto. Promesso.»',
 
   inizio: {
     dice: '«Eliza! Indovina cosa ho in tasca.»',

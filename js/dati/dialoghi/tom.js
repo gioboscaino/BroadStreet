@@ -4,6 +4,9 @@
 
 DIALOGHI.tom = {
   nome: 'Tom Carter',
+  ripresa: 'Tom si gratta la barba. «Dov\'ero arrivato? Ah, sì.»',
+  altro: '«E poi? Dimmi pure, che stasera non ho fretta.»',
+  finito: 'Tom sbadiglia. «Basta chiacchiere per stasera, Eliza. Domani mi alzo prima delle cinque.»',
 
   inizio: {
     dice: '«Ah, sei tu. Chiudi bene la porta, che dalle scale sale la puzza della cantina.» Tom si strofina le mani sui pantaloni. Sono ancora grigie di calce.',

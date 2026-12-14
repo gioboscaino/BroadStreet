@@ -5,10 +5,19 @@
 // - "risposte" sono le scelte di Eliza: "testo" è quello che legge il giocatore,
 //   "va" è il blocco successivo (se manca, il dialogo finisce);
 // - "costo": quanti penny costa quella risposta (compare solo se Eliza li ha);
-// - "nota": quello che Eliza scrive nel taccuino quando si arriva a quel blocco.
+// - "nota": quello che Eliza scrive nel taccuino quando si arriva a quel blocco;
+// - "azione": un gesto del personaggio (per ora solo 'siede', per Tom).
+//
+// Frasi del personaggio fuori dai blocchi (facoltative):
+// - "ripresa": quando si torna da lui dopo aver interrotto con Esc;
+// - "altro": quando si torna e ci sono argomenti nuovi;
+// - "finito": quando non resta più niente da dire.
 
 DIALOGHI.danny = {
   nome: 'Danny Flynn',
+  ripresa: '«Ah, la signorina che se ne va a metà discorso. Dove eravamo?»',
+  altro: '«Ancora qui? Allora dica.»',
+  finito: 'Danny si appoggia alla scopa. «Per oggi ho detto tutto quello che so. E pure un po\' di più.»',
 
   inizio: {
     dice: '«Un penny, signorina, e le dico chi è passato alla pompa stamattina.»',
