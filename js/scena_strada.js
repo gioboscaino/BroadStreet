@@ -6,7 +6,7 @@ const SEAT=[1405,1236], RS=165/650, RX0=Math.round(3456*1.4)+600, RY=Math.round(
 const GROUND=700, TALL=165, C=TALL/(H*S), SC=1.4, W=Math.round(3456*SC), BASE=GROUND-35, OY=Math.round(BASE-880*SC), ZMIN=BASE+22, ZMAX=Math.round(1135*SC+OY)-15, PQ={"F": 0.3, "s": 0.1064, "foot": [154.5, 374.4], "hole": [114.86999999999999, 87.89999999999999], "spout": [243.6, 205.2], "w": 317, "h": 375, "mw": 318, "mh": 72, "mhole": [284.46, 30.45]}, BAR=[107,160], DANNY_LINES=['Un penny, signorina, e le dico chi è passato stamattina.','Io qui vedo tutti. Quelli della pompa li conosco per nome.','Senza penny la scopa lavora e la bocca riposa.'];
 
 class Street extends Phaser.Scene{
-  preload(){for(const [k,e] of ELIZA_PEZZI)this.load.image(k,'img/eliza/'+k+'.'+e); this.load.image('broad_street','img/broad_street.jpg'); this.load.image('casa_carter','img/casa_carter.jpg'); for(const k in PERS)this.load.image(k,'img/'+k+'.webp');
+  preload(){for(const [k,e] of ELIZA_PEZZI)this.load.image(k,'img/eliza/'+k+'.'+e); this.load.image('broad_street','img/broad_street.jpg'); this.load.image('casa_carter','img/casa_carter.jpg'); this.load.image('casa_gamba_tavolo','img/casa_gamba_tavolo.png'); for(const k in PERS)this.load.image(k,'img/'+k+'.webp');
     for(const k in OB)this.load.image(k,'img/'+k+'.png'); for(const k of ['danny1','danny4'])this.load.image(k,'img/'+k+'.webp'); this.load.image('barile','img/barile.webp'); this.load.image('pompa2','img/pompa2.webp'); this.load.image('maniglia2','img/maniglia2.webp'); for(let i=1;i<=3;i++)this.load.image('j_tubo'+i,'img/tubo'+i+'.webp');}
   create(){
     // ---- the street: one painted scene; lamps and pump are cut out of it so Eliza can pass behind them
@@ -65,6 +65,9 @@ class Street extends Phaser.Scene{
     const npc=(id,ox,keys,hgt,face)=>{const n={id,x:Math.round(RX0+ox*RS),y:GROUND+12,keys,face,img:this.add.image(0,0,keys[0]).setDepth(GROUND+12)};
       n.s=hgt/PERS[keys[0]].h; n.hint=framed(this,n.x,n.y-hgt-12,'E: parla').setDepth(5000).setVisible(false); this.npcs.push(n); return n;};
     this.npcs=[]; npc('tom',1730,['tom1','tom1'],186,-1); npc('kit',2330,['kit1','kit2'],132,-1);
+    // the table's front leg, cut from the painting, so seated Tom's far foot goes behind it
+    this.add.image(RX0+1346*RS,RY+960*RS,'casa_gamba_tavolo').setOrigin(0).setDisplaySize(38*RS,276*RS).setDepth(Math.round(RY+SEAT[1]*RS)+.5);
+    this.marble=this.add.graphics().setDepth(GROUND+13);
     this.doorHint=framed(this,0,0,'').setDepth(5000).setVisible(false);
     // place names: shown at the top of the screen when Eliza enters a stretch of street
     this.places=[{name:'Broad Street',x0:0,x1:1500*SC},{name:'Cambridge Street',x0:1560*SC,x1:2010*SC},{name:'Broad Street',x0:2060*SC,x1:W},{name:'Casa Carter',x0:RX0,x1:RX0+RW}];
@@ -137,7 +140,7 @@ class Street extends Phaser.Scene{
     this.toast=T(1266,86,'',{fontSize:'18px',backgroundColor:'rgba(42,32,24,.88)',color:'#efe3c8',padding:{x:10,y:5}}).setOrigin(1,0).setAlpha(0);
     // dialogue box
     const db=this.add.graphics(); this.ui.add(db); db.fillStyle(paper,.97).fillRoundedRect(110,498,1060,214,8).lineStyle(3,0x2a2018).strokeRoundedRect(110,498,1060,214,8).lineStyle(1,0x2a2018).strokeRoundedRect(117,505,1046,200,6);
-    this.dBox=[db, T(140,510,'',{fontSize:'20px',fontStyle:'bold'}), T(140,537,'',{fontSize:'20px',wordWrap:{width:1000}})];
+    this.dBox=[db, T(140,510,'',{fontSize:'20px',fontStyle:'bold'}), T(140,537,'',{fontSize:'20px',wordWrap:{width:1000}}), T(1150,700,'Esc: interrompi',{fontSize:'15px',fontStyle:'italic',color:'#7a6550'}).setOrigin(1,1)];
     this.dChoices=[0,1,2,3].map(i=>T(160,0,'',{fontSize:'19px',color:'#5a4330',wordWrap:{width:980}}));
     this.showDlg(false);
     // notebook
@@ -145,28 +148,36 @@ class Street extends Phaser.Scene{
     for(let y=150;y<650;y+=31)nb.lineStyle(1,0x9db0c0,.5).lineBetween(205,y,1075,y); nb.lineStyle(1.5,0xb04a3a,.5).lineBetween(300,60,300,660);
     this.bookG=[nb, T(640,70,'Taccuino di Eliza',{fontSize:'32px',fontStyle:'italic'}).setOrigin(.5,0), T(640,640,'Tab o Esc per chiudere',{fontSize:'16px',fontStyle:'italic'}).setOrigin(.5,1)];
     this.bookTxt=T(315,126,'',{fontSize:'19px',lineSpacing:9,wordWrap:{width:750}});
-    this.notes=[]; this.openBook(false); this.restore(); this.time.addEvent({delay:10000,loop:true,callback:()=>this.save()});
+    this.notes=[]; this.mem={}; this.openBook(false); this.restore(); this.time.addEvent({delay:10000,loop:true,callback:()=>this.save()});
   }
-  save(){try{localStorage.setItem('broadstreet-partita',JSON.stringify({v:1,notes:this.notes,pennies:this.pennies,gameMin:this.gameMin,day:this.day,x:this.e.x,gy:this.gy,loc:this.loc}));}catch(e){}}
+  save(){try{localStorage.setItem('broadstreet-partita',JSON.stringify({v:1,mem:this.mem,notes:this.notes,pennies:this.pennies,gameMin:this.gameMin,day:this.day,x:this.e.x,gy:this.gy,loc:this.loc}));}catch(e){}}
   restore(){try{const d=JSON.parse(localStorage.getItem('broadstreet-partita')||'null'); if(!d||d.v!==1)return;
-    this.notes=d.notes||[]; this.pennies=d.pennies; this.gameMin=d.gameMin; this.day=d.day||0; this.e.x=d.x; this.gy=this.fy=d.gy; if(d.loc==='casa')this.setLoc('casa',true);}catch(e){}}
+    this.notes=d.notes||[]; this.mem=d.mem||{}; this.pennies=d.pennies; this.gameMin=d.gameMin; this.day=d.day||0; this.e.x=d.x; this.gy=this.fy=d.gy; if(d.loc==='casa')this.setLoc('casa',true);}catch(e){}}
   stamp(){const h=Math.floor(this.gameMin/60)%24, m=Math.floor(this.gameMin%60); return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
   note(id,text){if(this.notes.some(n=>n.id===id))return; this.notes.push({id,text,when:DAYS[this.day]+', '+this.stamp()});
     this.save(); this.toast.setText('✎ annotato nel taccuino'); this.tweens.killTweensOf(this.toast); this.toast.setAlpha(1); this.tweens.add({targets:this.toast,alpha:0,delay:1800,duration:700});}
   openBook(on){this.book=on; this.bookG.forEach(o=>o.setVisible(on)); this.bookTxt.setVisible(on);
     if(on)this.bookTxt.setText(this.notes.length?this.notes.map(n=>'— '+n.when+'\n   '+n.text).join('\n\n'):'(ancora vuoto)');}
   showDlg(on){this.dBox.forEach(o=>o.setVisible(on)); this.hudKeys.setVisible(!on); if(this.eyeTxt)this.eyeTxt.setVisible(!on&&this.eyeOn&&this.eyeLast!==undefined); this.dChoices.forEach(o=>o.setVisible(on&&!!o.text));}
-  talk(who){this.dlg={who,tree:DIALOGHI[who],node:'inizio'}; this.renderDlg();
-    const cam=this.cameras.main, o=who==='danny'?this.danny:this.npcs.find(n=>n.id===who), mx=o?(this.e.x+o.x)/2:this.e.x, Z=this.loc==='casa'?2.9:1.9;
-    this.camBack=cam.zoom; cam.stopFollow(); cam.zoomTo(Z,500,'Sine.easeInOut');
-    cam.pan(mx,this.gy-(470-360)/Z-25,500,'Sine.easeInOut');}       // speakers in the upper part, the text box below them
+  talk(who){const m=this.mem[who]=this.mem[who]||{visti:[],sospeso:null}, tree=DIALOGHI[who];
+    this.dlg={who,tree,node:'inizio'};
+    if(m.sospeso&&tree[m.sospeso])this.dlg.custom={dice:(tree.ripresa||'«Dove eravamo rimasti?»'),
+      risposte:[{testo:'«Riprendiamo il discorso di prima.»',va:m.sospeso},{testo:'«Parliamo d\'altro.»',va:'inizio'}]};
+    m.sospeso=null; this.renderDlg();
+    const cam=this.cameras.main, o=who==='danny'?this.danny:this.npcs.find(n=>n.id===who), mx=o?(this.e.x+o.x)/2:this.e.x, Z=this.loc==='casa'?2.4:1.9;
+    if(this.backCall)this.backCall.remove(); if(!this.camBack)this.camBack=cam.zoom; if(this.loc==='casa')cam.setBounds(RX0,RY,RW,RH+Math.round(230/Z));   // room for the text box under the floor cam.stopFollow(); cam.zoomTo(Z,500,'Sine.easeInOut',true);
+    cam.pan(mx,this.gy-130/Z,500,'Sine.easeInOut',true);}   // feet just above the text box       // speakers in the upper part, the text box below them
   endTalk(){this.dlg=null; this.showDlg(false); const cam=this.cameras.main;
-    cam.zoomTo(this.loc==='casa'?2:(this.camBack||this.zooms[this.zi]),450,'Sine.easeInOut'); this.time.delayedCall(460,()=>{if(!this.dlg)cam.startFollow(this.e,false,.09,.06);});}
-  renderDlg(){const d=this.dlg, n=d.tree[d.node]; if(n.nota)this.note(n.nota.id,n.nota.testo); if(n.azione)this.npcDo(d.who,n.azione);
+    cam.zoomTo(this.loc==='casa'?2:(this.camBack||this.zooms[this.zi]),450,'Sine.easeInOut',true); this.camBack=null; this.backCall=this.time.delayedCall(460,()=>{if(!this.dlg){if(this.loc==='casa')cam.setBounds(RX0,RY,RW,RH); cam.startFollow(this.e,false,.09,.06);}});}
+  renderDlg(){const d=this.dlg, m=this.mem[d.who]; let n=d.custom||d.tree[d.node];
+    if(!d.custom&&!m.visti.includes(d.node))m.visti.push(d.node);
+    if(!d.custom&&d.node==='inizio'){const r=(n.risposte||[]).filter(o=>!o.va||!m.visti.includes(o.va));   // new topics only
+      n=r.length?Object.assign({},n,{risposte:r},m.visti.length>1?{dice:d.tree.altro||'«Che altro c\'è?»'}:{}):{dice:d.tree.finito||'«Per adesso ci siamo detti tutto.»'};}
+    d.custom=null; if(n.nota)this.note(n.nota.id,n.nota.testo); if(n.azione)this.npcDo(d.who,n.azione);
     this.dBox[1].setText(n.chi||d.tree.nome); this.dBox[2].setText(n.dice);
     d.opts=(n.risposte||[{testo:'(Saluta e vai)'}]).filter(o=>!o.costo||this.pennies>=o.costo).map(o=>({t:o.testo,go:o.va,costo:o.costo||0,azione:o.azione}));
     let y=537+this.dBox[2].height+10; this.dChoices.forEach((c,i)=>{const o=d.opts[i]; c.setText(o?(i+1)+'. '+o.t:''); c.setY(y); if(o)y+=c.height+3;});
-    d.sel=0; this.showDlg(true); this.markSel();}
+    d.sel=0; d.cur=n; this.showDlg(true); this.markSel();}
   markSel(){this.dChoices.forEach((c,i)=>c.setColor(i===this.dlg.sel?'#2a2018':'#7a6550').setFontStyle(i===this.dlg.sel?'bold':''));}
   choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo; if(o.azione)this.npcDo(d.who,o.azione); this.save();
     if(o.go){d.node=o.go; this.renderDlg();} else this.endTalk();}
@@ -185,7 +196,7 @@ class Street extends Phaser.Scene{
       if(J(k.UP)||J(k.W)){d.sel=(d.sel+n-1)%n;this.markSel();} if(J(k.DOWN)||J(k.S)){d.sel=(d.sel+1)%n;this.markSel();}
       [k.ONE,k.TWO,k.THREE,k.FOUR].forEach((kk,i)=>{if(J(kk))this.choose(i);});
       if(this.dlg&&(J(k.ENTER)||this.eDown)){this.eDown=false;this.choose(this.dlg.sel);}
-      if(this.dlg&&J(k.ESC))this.endTalk(); return;}
+      if(this.dlg&&J(k.ESC)){const d=this.dlg; if(d.cur&&d.cur.risposte&&d.node!=='inizio')this.mem[d.who].sospeso=d.node; this.endTalk(); this.save();} return;}
     if(J(k.TAB)){this.openBook(true); return;}
     if(J(k.Q))this.eye(!this.eyeOn);
     if(this.eyeOn&&!this.climb)this.look();}
@@ -220,8 +231,12 @@ class Street extends Phaser.Scene{
     for(const n of this.npcs){ // people at home
       const dx=this.e.x-n.x, near=this.loc==='casa'&&Math.abs(dx)<(n.near?80:60)&&!this.air; n.near=near;
       const talking=this.dlg&&this.dlg.who===n.id; if(near||talking){if(dx>20)n.face=1; else if(dx<-20)n.face=-1;}
-      if(n.seat){n.face=-1;} const key=n.seat?'tom3':(talking?n.keys[1]:n.keys[0]), I=PERS[key];
-      if(key!==n.key||n.face!==n.lf){n.key=key; n.lf=n.face; const px=n.seat?Math.round(RX0+SEAT[0]*RS):n.x, py=n.seat?Math.round(RY+SEAT[1]*RS):n.y; n.img.setTexture(key).setOrigin(I.cx/I.w,1).setScale(n.face<0?n.s:-n.s,n.s).setPosition(px,py);}
+      const play=n.id==='kit'&&this.dlg&&this.dlg.who==='tom';
+      if(n.seat){n.face=-1;} const key=n.seat?'tom3':play?'kit3':(talking?n.keys[1]:n.keys[0]), I=PERS[key], kx=play?Math.round(RX0+2050*RS):n.x;
+      if(n.id==='kit'){const T=this.time.now/1000, g=this.marble; g.clear(); n.img.setAngle(play?Math.sin(T*2.3)*4:0);
+        if(play){const mx=kx-30+Math.sin(T*1.6)*22, my=n.y-2; g.fillStyle(0x2a2018,.35).fillEllipse(mx+1,my+1.5,7,2.5).fillStyle(0x5a6a72).fillCircle(mx,my-2.5,3).fillStyle(0xe9f0ee,.9).fillCircle(mx-1,my-3.5,1);
+          if(Math.sin(T*1.6)<-.9)n.face=-1; else if(Math.sin(T*1.6)>.9)n.face=1;}}
+      if(key!==n.key||n.face!==n.lf){n.key=key; n.lf=n.face; const px=n.seat?Math.round(RX0+SEAT[0]*RS):kx, py=n.seat?Math.round(RY+SEAT[1]*RS):n.y; n.img.setTexture(key).setOrigin(I.cx/I.w,1).setScale(n.face<0?n.s:-n.s,n.s).setPosition(px,py);}
       n.hint.setVisible(near&&!this.frozen());
       if(near&&!this.frozen()&&this.eDown){this.eDown=false; this.talk(n.id);}}
     if(this.danny){const d=this.danny, dt2=Math.min(dms/1000,.05); d.t+=dt2; d.say=Math.max(0,d.say-dt2);
