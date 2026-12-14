@@ -27,7 +27,8 @@ DIALOGHI.kit = {
   bottone: {
     dice: '«Uffa, non indovini mai. È una cosa che luccica. Ed è tonda. E ci si comprano le cose.»',
     risposte: [
-      { testo: '«Allora è una moneta.»', va: 'moneta' }
+      { testo: '«Allora è una moneta.»', va: 'moneta' },
+      { testo: '«Una mela lucidata?»', va: 'mela' }
     ]
   },
 
@@ -59,7 +60,8 @@ DIALOGHI.kit = {
   domani: {
     dice: '«Domani però corro più forte di te, sui tetti. Ho imparato a saltare il comignolo grande senza toccarlo.» Fa un salto sul posto, e da sotto il pavimento qualcuno batte con la scopa.',
     risposte: [
-      { testo: '«Piano, che svegli la signora di sotto.»' }
+      { testo: '«Piano, che svegli la signora di sotto.»' },
+      { testo: '«Sui tetti non ci vai da solo.»', va: 'tetti' }
     ]
   },
 
@@ -82,7 +84,8 @@ DIALOGHI.kit = {
   cavallo: {
     dice: '«Il cavallo sì! Chiedilo a Ned.» Poi, più piano: «Forse era un cavallo piccolo.»',
     risposte: [
-      { testo: '«Lavati le mani, va\'.»' }
+      { testo: '«Lavati le mani, va\'.»' },
+      { testo: '«Piccolo quanto?»', va: 'piccolo' }
     ]
   },
 
@@ -99,6 +102,29 @@ DIALOGHI.kit = {
     risposte: [
       { testo: '«Secondo me no.»' },
       { testo: '«Può darsi. In Irlanda ci sono tanti re.»' }
+    ]
+  },
+  mela: {
+    dice: '«Le mele non luccicano, Eliza!» Kit alza gli occhi al cielo come fa papà. «E non si comprano le cose con le mele. Ti do l\'ultimo aiuto: ha la regina sopra.»',
+    risposte: [
+      { testo: '«Una moneta, allora.»', va: 'moneta' },
+      { testo: '«Una regina in tasca? Fammi vedere.»', va: 'moneta' }
+    ]
+  },
+
+  tetti: {
+    dice: '«Non sono da solo, ci sei tu!» Kit sorride con tutti i denti. «Tu vai avanti e io ti seguo. Così se cado, cado su di te.»',
+    risposte: [
+      { testo: '«Che consolazione.»' },
+      { testo: '«Va bene, ma stai attento.»' }
+    ]
+  },
+
+  piccolo: {
+    dice: '«Così.» Kit allarga le braccia, poi le stringe un po\', poi ancora un po\'. «Era un asino, forse. Però grosso.»',
+    risposte: [
+      { testo: '«Un asino grosso. Va bene.»' },
+      { testo: '«Lavati le mani, va\'.»' }
     ]
   }
 };

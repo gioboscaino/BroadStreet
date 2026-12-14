@@ -120,6 +120,7 @@ class Street extends Phaser.Scene{
     if(instant){go();return;} this.busy=true; cam.fadeOut(260,20,16,12); cam.once('camerafadeoutcomplete',()=>{go(); cam.fadeIn(320,20,16,12); this.busy=false;});}
   npcDo(who,what,instant){const n=this.npcs.find(q=>q.id===who); if(!n)return;
     if(what==='siede'&&!n.seat&&!n.walk&&!instant){n.walk={x0:n.x,y0:n.y,x1:Math.round(RX0+SEAT[0]*RS)+14,y1:Math.round(RY+SEAT[1]*RS),t:0}; this.casaSt.seduto=true; return;}   // walks to the table first
+    if(what==='beve'){if(n.seat&&!n.drinkT){n.drinkT=3; this.mugGone.setVisible(true);} return;}   // drinks from the mug on the table
     if(what==='siede'&&!n.seat){n.walk=null; n.seat=true; n.sitT=0; this.casaSt.seduto=true; n.key=null; n.x=Math.round(RX0+SEAT[0]*RS)+25; n.hint.setPosition(n.x,Math.round(RY+SEAT[1]*RS)-160); n.img.setDepth(Math.round(RY+SEAT[1]*RS));}}           // Tom sits down in his armchair
   frozen(){return !!(this.dlg||this.book||this.busy||this.seq);}
   buildUI(){
@@ -180,7 +181,7 @@ class Street extends Phaser.Scene{
       const r=n.risposte.flatMap(o=>o.azione!=='siede'?[o]:(!gia&&alt?[alt]:[])); n=Object.assign({},n,{risposte:r.length?r:[{testo:'«Va bene, papà.»',va:'inizio'}]});}
     if(!d.custom&&d.node==='inizio'){const r=(n.risposte||[]).filter(o=>!o.va||!m.visti.includes(o.va));   // new topics only
       n=r.length?Object.assign({},n,{risposte:r},m.visti.length>1?{dice:d.tree.altro||'«Che altro c\'è?»'}:{}):{dice:d.tree.finito||'«Per adesso ci siamo detti tutto.»'};}
-    d.custom=null; if(n.nota)this.note(n.nota.id,n.nota.testo); if(n.azione)this.npcDo(d.who,n.azione);
+    d.custom=null; if(n.nota)this.note(n.nota.id,n.nota.testo); if(n.azione)this.npcDo(d.who,n.azione); if(n.gesto)this.npcDo(d.who,n.gesto);
     this.dBox[1].setText(n.chi||d.tree.nome); this.dBox[2].setText((d.aside?d.aside+' ':'')+n.dice); d.aside=null;
     d.opts=(n.risposte||[{testo:'(Saluta e vai)'}]).filter(o=>!o.costo||this.pennies>=o.costo).map(o=>({t:o.testo,go:o.va,costo:o.costo||0,azione:o.azione}));
     let y=537+this.dBox[2].height+10; this.dChoices.forEach((c,i)=>{const o=d.opts[i]; c.setText(o?(i+1)+'. '+o.t:''); c.setY(y); if(o)y+=c.height+3;});
@@ -262,8 +263,8 @@ class Street extends Phaser.Scene{
         n.hint.setVisible(false); if(w.t>=1)this.npcDo('tom','siede',true); continue;}
       const play=n.id==='kit'&&this.dlg&&this.dlg.who==='tom';
       if(n.seat){n.face=-1; const st=this.casaSt;
-        if(PERS.tom4&&!st.bevuto&&this.loc==='casa'){n.sitT+=Math.min(dms/1000,.05); if(n.sitT>8&&!n.drinkT){n.drinkT=3.2; this.mugGone.setVisible(true);}
-          if(n.drinkT){n.drinkT-=Math.min(dms/1000,.05); if(n.drinkT<=0){n.drinkT=0; st.bevuto=true; this.mugGone.setVisible(false); this.save();}}}}
+        if(!st.bevuto&&this.loc==='casa'){n.sitT+=Math.min(dms/1000,.05); if(n.sitT>8&&!n.drinkT)this.npcDo('tom','beve');}   // one sip on his own, a while after sitting
+        if(n.drinkT){n.drinkT-=Math.min(dms/1000,.05); if(n.drinkT<=0){n.drinkT=0; st.bevuto=true; this.mugGone.setVisible(false); this.save();}}}
       const key=n.seat?(n.drinkT?'tom4':'tom3'):play?'kit3':(talking?n.keys[1]:n.keys[0]), I=PERS[key], kx=play?Math.round(RX0+2050*RS):n.x;
       if(n.id==='kit'){const g=this.marble, dt3=Math.min(dms/1000,.05); g.clear(); n.img.setAngle(0);
         if(play){n.face=1; const m=this.mb=this.mb||{x:0,v:0,wait:.6}, hand=kx+16, wall=kx+46;   // Kit flicks the marble at the edge of the mattress; it bounces back and he waits

@@ -38,6 +38,7 @@ DIALOGHI.tom = {
     dice: '«Parla bene, quello. Paga il sabato e non sbaglia mai un penny.» Abbassa la voce. «Dicono che a sud del fiume, a Southwark, il colera si porta via famiglie intere. Il signor Crane dice che se togliamo il marcio dalle cantine, qui non arriva, e la gente di Soho dorme tranquilla.» Ci pensa un momento. «Una pala in mano non l\'ha mai tenuta. Ma la paga è buona, e di questi tempi non si sputa sopra a niente.»',
     risposte: [
       { testo: '«E Ned?»', va: 'ned' },
+      { testo: '«E tu ci credi, a quello che dice?»', va: 'credi' },
       { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
     ]
   },
@@ -46,6 +47,7 @@ DIALOGHI.tom = {
     dice: '«Tossisce, come sempre. Dice che è la polvere della calce. Io gli dico che è il gin.» Ride piano, poi smette. «È un brav\'uomo, Ned. Se un giorno mi succede qualcosa, andate da lui.»',
     risposte: [
       { testo: '«Non dire così.»', va: 'nondire' },
+      { testo: '«Gli porto io un po\' di brodo, domani.»', va: 'brodo' },
       { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
     ]
   },
@@ -53,7 +55,9 @@ DIALOGHI.tom = {
   nondire: {
     dice: '«Si dice per dire.» Tom ti dà un buffetto sulla guancia, con le dita che sanno di calce. «Sono duro come un mattone, io.»',
     risposte: [
-      { testo: '«Siediti, almeno.»', azione: 'siede', va: 'sedia' }
+      { testo: '«Siediti, almeno.»', azione: 'siede', va: 'sedia' },
+      { testo: '«E oggi com\'è andata, invece?»', va: 'lavoro' },
+      { testo: '(Cambiare discorso)', va: 'inizio' }
     ]
   },
 
@@ -61,6 +65,7 @@ DIALOGHI.tom = {
     dice: '«Pane e un\'aringa, da quel ladro del fornaio qui sotto. Il pane costa un penny in più della settimana scorsa, lo sai? E la birra dell\'osteria la allungano, ormai è più acqua che birra.» Fa un cenno verso il secchio sul tavolo. «Almeno l\'acqua della pompa è buona.»',
     risposte: [
       { testo: '«Domani ti preparo io qualcosa.»', va: 'domani' },
+      { testo: '«Il fornaio ce l\'ha con tutti, non solo con te.»', va: 'fornaio' },
       { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
     ]
   },
@@ -68,6 +73,8 @@ DIALOGHI.tom = {
   domani: {
     dice: '«Tu domani hai le tue consegne. Non ti preoccupare per me.» Ti guarda. «Sei come tua madre. Lei mi preparava sempre il fagotto, anche quando non c\'era niente da metterci dentro.»',
     risposte: [
+      { testo: '«Lo dicono tutti, che le somiglio.»', va: 'somigli' },
+      { testo: '(Cambiare discorso)', va: 'inizio' },
       { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
     ]
   },
@@ -76,6 +83,7 @@ DIALOGHI.tom = {
     dice: '«Gliel\'ha data il signor Crane, stamattina. Gli ha anche detto che da grande può entrare nella squadra.» Tom scuote la testa. «Io non voglio che Kit finisca nelle cantine. Ma non diglielo, che ci resta male.»',
     risposte: [
       { testo: '«Cosa vuoi che faccia, allora?»', va: 'futuro' },
+      { testo: '«Glielo dico io, piano piano.»', va: 'piano' },
       { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
     ]
   },
@@ -83,6 +91,8 @@ DIALOGHI.tom = {
   futuro: {
     dice: '«Che impari a leggere bene, come te. Che trovi un lavoro all\'aperto, magari al mercato. Uno dove si vede il cielo.»',
     risposte: [
+      { testo: '«Al mercato posso chiedere io.»', va: 'mercato' },
+      { testo: '(Cambiare discorso)', va: 'inizio' },
       { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
     ]
   },
@@ -126,6 +136,7 @@ DIALOGHI.tom = {
     nota: { id: 'tom_mamma', testo: 'Papà è convinto che la mamma sia morta per l\'aria cattiva della conceria. Per questo pulisce cantine e pozzi neri.' },
     risposte: [
       { testo: '(Mettere su il bollitore)', azione: 'bollitore', va: 'te' },
+      { testo: '«Non sono sciocchezze, papà.»', va: 'sciocchezze' },
       { testo: '«Buonanotte, papà.»' }
     ]
   },
@@ -135,6 +146,7 @@ DIALOGHI.tom = {
     nota: { id: 'tom_mamma', testo: 'Papà è convinto che la mamma sia morta per l\'aria cattiva della conceria. Per questo pulisce cantine e pozzi neri.' },
     risposte: [
       { testo: '(Mettere su il bollitore)', azione: 'bollitore', va: 'te' },
+      { testo: '(Prendergli la mano)', va: 'mano' },
       { testo: '«Buonanotte, papà.»' }
     ]
   },
@@ -148,7 +160,8 @@ DIALOGHI.tom = {
   },
 
   te_tom: {
-    dice: '«Il tè? Roba da signore.» Tom alza la sua tazza di latta, piena dell\'acqua del secchio. «Questa è l\'acqua della pompa di Broad Street. Fresca, limpida, la migliore di Soho: c\'è gente che viene da lontano apposta per riempirci la brocca. Che bisogno c\'è di farla bollire?»',
+    gesto: 'beve',
+    dice: '«Il tè? Roba da signore.» Tom prende la sua tazza di latta, piena dell\'acqua del secchio, e ne beve un lungo sorso. «Questa è l\'acqua della pompa di Broad Street. Fresca, limpida, la migliore di Soho: c\'è gente che viene da lontano apposta per riempirci la brocca. Che bisogno c\'è di farla bollire?»',
     nota: { id: 'acqua_tom', testo: 'Papà beve l\'acqua della pompa così com\'è, senza bollirla. Io la bevo solo nel tè, bollita a lungo come faceva la mamma.' },
     risposte: [
       { testo: '«Me l\'ha insegnato lei, a farla bollire.»', va: 'insegnato' },
@@ -168,6 +181,71 @@ DIALOGHI.tom = {
     dice: '«Duecentotrentasette.» Tom scuote la testa. «Hai la memoria di tua madre. Lei non dimenticava niente, nemmeno i debiti del fornaio.»',
     risposte: [
       { testo: '(Bere un sorso e cambiare discorso)', va: 'inizio' },
+      { testo: '«Buonanotte, papà.»' }
+    ]
+  },
+  credi: {
+    dice: '«Io credo alla paga del sabato.» Tom si guarda le mani, bianche di calce fin sotto le unghie. «E credo che l\'aria marcia faccia ammalare, questo sì. L\'ho visto con i miei occhi.»',
+    risposte: [
+      { testo: '«Con la mamma?»', va: 'mamma' },
+      { testo: '(Cambiare discorso)', va: 'inizio' }
+    ]
+  },
+
+  brodo: {
+    dice: '«Portaglielo, sì. Ma non dirgli che ti mando io: ci tiene a far vedere che non ha bisogno di niente.» Tom sorride. «Testardo come un mulo, Ned.»',
+    risposte: [
+      { testo: '«Come qualcun altro che conosco.»', va: 'nondire' },
+      { testo: '(Cambiare discorso)', va: 'inizio' }
+    ]
+  },
+
+  fornaio: {
+    dice: '«Con tutti, sì, ma con me di più.» Tom ride. «Gli ho svuotato la cantina l\'anno scorso, e da allora quando mi vede si tappa il naso. Come se la puzza fosse colpa mia e non sua.»',
+    risposte: [
+      { testo: '«Domani ti preparo io qualcosa.»', va: 'domani' },
+      { testo: '(Cambiare discorso)', va: 'inizio' }
+    ]
+  },
+
+  somigli: {
+    dice: '«E hanno ragione.» Tom ti guarda un po\' più a lungo. «Anche lei aggrottava la fronte così, quando non era d\'accordo. Proprio così.» Ridi, e la fronte la aggrotti di più.',
+    risposte: [
+      { testo: '(Sorridere e cambiare discorso)', va: 'inizio' },
+      { testo: '«Buonanotte, papà.»' }
+    ]
+  },
+
+  piano: {
+    dice: '«Brava. Tu sai come prenderlo.» Tom guarda verso il pagliericcio, dove Kit fa rotolare la biglia. «Con me si chiude come un riccio. Con te no.»',
+    risposte: [
+      { testo: '«Perché io non gli dico di no.»', va: 'futuro' },
+      { testo: '(Cambiare discorso)', va: 'inizio' }
+    ]
+  },
+
+  mercato: {
+    dice: '«Il vecchio Harris, quello delle mele, cerca sempre un ragazzino per scaricare le cassette.» Tom ci pensa. «Ma prima la scuola, almeno la domenica. Che non firmi con la croce come suo padre.»',
+    risposte: [
+      { testo: '«Ci penso io, papà.»', va: 'inizio' },
+      { testo: '«Buonanotte, papà.»' }
+    ]
+  },
+
+  sciocchezze: {
+    dice: '«Forse no.» Tom guarda il fuoco. «Il signor Crane dice la stessa cosa, e lui ha studiato. Se lo dice uno che ha studiato, vuol dire che è vero.»',
+    risposte: [
+      { testo: '(Mettere su il bollitore)', azione: 'bollitore', va: 'te' },
+      { testo: '(Cambiare discorso)', va: 'inizio' },
+      { testo: '«Buonanotte, papà.»' }
+    ]
+  },
+
+  mano: {
+    dice: 'Gli prendi la mano. È ruvida e fredda, e lui la stringe forte, senza guardarti. Per un po\' nessuno dei due dice niente.',
+    risposte: [
+      { testo: '(Mettere su il bollitore)', azione: 'bollitore', va: 'te' },
+      { testo: '(Cambiare discorso)', va: 'inizio' },
       { testo: '«Buonanotte, papà.»' }
     ]
   }
