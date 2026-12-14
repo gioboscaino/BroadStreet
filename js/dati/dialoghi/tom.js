@@ -1,12 +1,16 @@
 // Dialogo con Tom Carter, il padre, la sera a casa.
 // Come si scrive un dialogo: vedi la spiegazione in cima a danny.js.
 // azione: 'siede' fa sedere Tom sulla sua sedia (su un blocco o su una risposta).
+// Se Tom si è già seduto da solo (mentre Eliza parlava con Kit), le risposte «Siediti»
+// vengono sostituite dalla risposta 'seduto' qui sotto; dopo che si è parlato della sedia spariscono.
 
 DIALOGHI.tom = {
   nome: 'Tom Carter',
   ripresa: 'Tom si gratta la barba. «Dov\'ero arrivato? Ah, sì.»',
   altro: '«E poi? Dimmi pure, che stasera non ho fretta.»',
   finito: 'Tom sbadiglia. «Basta chiacchiere per stasera, Eliza. Domani mi alzo prima delle cinque.»',
+
+  seduto: { testo: '«Sei stanco morto, eh?»', va: 'sedia2' },
 
   inizio: {
     dice: '«Ah, sei tu. Chiudi bene la porta, che dalle scale sale la puzza della cantina.» Tom si strofina le mani sui pantaloni. Sono ancora grigie di calce.',
@@ -51,7 +55,7 @@ DIALOGHI.tom = {
   },
 
   mangiato: {
-    dice: '«Pane e un\'aringa, da quel ladro del fornaio qui sotto. Il pane costa un penny in più della settimana scorsa, lo sai? E la birra dell\'osteria la allungano, ormai è più acqua che birra.» Si versa un bicchiere dal secchio e lo beve d\'un fiato. «Almeno l\'acqua è buona.»',
+    dice: '«Pane e un\'aringa, da quel ladro del fornaio qui sotto. Il pane costa un penny in più della settimana scorsa, lo sai? E la birra dell\'osteria la allungano, ormai è più acqua che birra.» Fa un cenno verso il secchio sul tavolo. «Almeno l\'acqua della pompa è buona.»',
     risposte: [
       { testo: '«Domani ti preparo io qualcosa.»', va: 'domani' },
       { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
@@ -82,6 +86,14 @@ DIALOGHI.tom = {
 
   sedia: {
     dice: 'Tom si lascia cadere sulla sedia e chiude gli occhi. «Questa l\'ha comprata tua madre, al mercato di Berwick Street. Diceva che un uomo che lavora sotto terra deve avere almeno una sedia con i braccioli.» Riapre gli occhi e guarda lo scialle a quadri sulle tue spalle. «Te lo sei preso subito, eh.»',
+    risposte: [
+      { testo: '«Era suo. Mi piace portarlo.»', va: 'mamma' },
+      { testo: '(Non dire niente)', va: 'silenzio' }
+    ]
+  },
+
+  sedia2: {
+    dice: '«Stanco morto.» Tom passa il pollice sul bracciolo, dove la vernice se n\'è andata. «Questa l\'ha comprata tua madre, al mercato di Berwick Street. Diceva che un uomo che lavora sotto terra deve avere almeno una sedia con i braccioli.» Poi guarda lo scialle a quadri sulle tue spalle. «Te lo sei preso subito, eh.»',
     risposte: [
       { testo: '«Era suo. Mi piace portarlo.»', va: 'mamma' },
       { testo: '(Non dire niente)', va: 'silenzio' }

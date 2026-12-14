@@ -6,7 +6,7 @@ const SEAT=[1405,1236], RS=165/650, RX0=Math.round(3456*1.4)+600, RY=Math.round(
 const GROUND=700, TALL=165, C=TALL/(H*S), SC=1.4, W=Math.round(3456*SC), BASE=GROUND-35, OY=Math.round(BASE-880*SC), ZMIN=BASE+22, ZMAX=Math.round(1135*SC+OY)-15, PQ={"F": 0.3, "s": 0.1064, "foot": [154.5, 374.4], "hole": [114.86999999999999, 87.89999999999999], "spout": [243.6, 205.2], "w": 317, "h": 375, "mw": 318, "mh": 72, "mhole": [284.46, 30.45]}, BAR=[107,160], DANNY_LINES=['Un penny, signorina, e le dico chi è passato stamattina.','Io qui vedo tutti. Quelli della pompa li conosco per nome.','Senza penny la scopa lavora e la bocca riposa.'];
 
 class Street extends Phaser.Scene{
-  preload(){for(const [k,e] of ELIZA_PEZZI)this.load.image(k,'img/eliza/'+k+'.'+e); this.load.image('broad_street','img/broad_street.jpg'); this.load.image('casa_carter','img/casa_carter.jpg'); this.load.image('casa_gamba_tavolo','img/casa_gamba_tavolo.png'); for(const k in PERS)this.load.image(k,'img/'+k+'.webp');
+  preload(){for(const [k,e] of ELIZA_PEZZI)this.load.image(k,'img/eliza/'+k+'.'+e); this.load.image('broad_street','img/broad_street.jpg'); this.load.image('casa_carter','img/casa_carter.jpg'); this.load.image('casa_gamba_tavolo','img/casa_gamba_tavolo.png'); this.load.image('casa_tazza_via','img/casa_tazza_via.png'); for(const k in PERS)this.load.image(k,'img/'+k+'.webp');
     for(const k in OB)this.load.image(k,'img/'+k+'.png'); for(const k of ['danny1','danny4'])this.load.image(k,'img/'+k+'.webp'); this.load.image('barile','img/barile.webp'); this.load.image('pompa2','img/pompa2.webp'); this.load.image('maniglia2','img/maniglia2.webp'); for(let i=1;i<=3;i++)this.load.image('j_tubo'+i,'img/tubo'+i+'.webp');}
   create(){
     // ---- the street: one painted scene; lamps and pump are cut out of it so Eliza can pass behind them
@@ -65,6 +65,9 @@ class Street extends Phaser.Scene{
     const npc=(id,ox,keys,hgt,face)=>{const n={id,x:Math.round(RX0+ox*RS),y:GROUND+12,keys,face,img:this.add.image(0,0,keys[0]).setDepth(GROUND+12)};
       n.s=hgt/PERS[keys[0]].h; n.hint=framed(this,n.x,n.y-hgt-12,'E: parla').setDepth(5000).setVisible(false); this.npcs.push(n); return n;};
     this.npcs=[]; npc('tom',1730,['tom1','tom1'],186,-1); npc('kit',2330,['kit1','kit2'],132,-1);
+    // the tin mug on the table: this patch hides it while Tom is holding it
+    {const F=RW/1800; this.mugGone=this.add.image(RX0+782*F,RY+544*F,'casa_tazza_via').setOrigin(0).setDisplaySize(92*F,60*F).setDepth(-2999).setVisible(false);}
+    this.casaSt={seduto:false,bevuto:false};
     // the table's front leg, cut from the painting, so seated Tom's far foot goes behind it
     this.add.image(RX0+1346*RS,RY+960*RS,'casa_gamba_tavolo').setOrigin(0).setDisplaySize(38*RS,276*RS).setDepth(Math.round(RY+SEAT[1]*RS)+.5);
     this.marble=this.add.graphics().setDepth(GROUND+13);
@@ -116,7 +119,7 @@ class Street extends Phaser.Scene{
       cam.startFollow(this.e,false,.09,.06); cam.centerOn(this.e.x,this.gy-80); this.save();};
     if(instant){go();return;} this.busy=true; cam.fadeOut(260,20,16,12); cam.once('camerafadeoutcomplete',()=>{go(); cam.fadeIn(320,20,16,12); this.busy=false;});}
   npcDo(who,what){const n=this.npcs.find(q=>q.id===who); if(!n)return;
-    if(what==='siede'&&!n.seat){n.seat=true; n.key=null; n.x=Math.round(RX0+SEAT[0]*RS)+25; n.hint.setPosition(n.x,Math.round(RY+SEAT[1]*RS)-160); n.img.setDepth(Math.round(RY+SEAT[1]*RS));}}           // Tom sits down in his armchair
+    if(what==='siede'&&!n.seat){n.seat=true; n.sitT=0; this.casaSt.seduto=true; n.key=null; n.x=Math.round(RX0+SEAT[0]*RS)+25; n.hint.setPosition(n.x,Math.round(RY+SEAT[1]*RS)-160); n.img.setDepth(Math.round(RY+SEAT[1]*RS));}}           // Tom sits down in his armchair
   frozen(){return !!(this.dlg||this.book||this.busy);}
   buildUI(){
     const F='"IM Fell English", Georgia, serif', ink='#2a2018', paper=0xefe3c8;
@@ -150,9 +153,9 @@ class Street extends Phaser.Scene{
     this.bookTxt=T(315,126,'',{fontSize:'19px',lineSpacing:9,wordWrap:{width:750}});
     this.notes=[]; this.mem={}; this.openBook(false); this.restore(); this.time.addEvent({delay:10000,loop:true,callback:()=>this.save()});
   }
-  save(){try{localStorage.setItem('broadstreet-partita',JSON.stringify({v:1,mem:this.mem,notes:this.notes,pennies:this.pennies,gameMin:this.gameMin,day:this.day,x:this.e.x,gy:this.gy,loc:this.loc}));}catch(e){}}
+  save(){try{localStorage.setItem('broadstreet-partita',JSON.stringify({v:1,mem:this.mem,notes:this.notes,pennies:this.pennies,gameMin:this.gameMin,day:this.day,x:this.e.x,gy:this.gy,loc:this.loc,casa:this.casaSt}));}catch(e){}}
   restore(){try{const d=JSON.parse(localStorage.getItem('broadstreet-partita')||'null'); if(!d||d.v!==1)return;
-    this.notes=d.notes||[]; this.mem=d.mem||{}; this.pennies=d.pennies; this.gameMin=d.gameMin; this.day=d.day||0; this.e.x=d.x; this.gy=this.fy=d.gy; if(d.loc==='casa')this.setLoc('casa',true);}catch(e){}}
+    this.notes=d.notes||[]; this.mem=d.mem||{}; this.pennies=d.pennies; this.gameMin=d.gameMin; this.day=d.day||0; this.e.x=d.x; this.gy=this.fy=d.gy; if(d.loc==='casa')this.setLoc('casa',true); if(d.casa){this.casaSt.bevuto=!!d.casa.bevuto; if(d.casa.seduto)this.npcDo('tom','siede');}}catch(e){}}
   stamp(){const h=Math.floor(this.gameMin/60)%24, m=Math.floor(this.gameMin%60); return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
   note(id,text){if(this.notes.some(n=>n.id===id))return; this.notes.push({id,text,when:DAYS[this.day]+', '+this.stamp()});
     this.save(); this.toast.setText('✎ annotato nel taccuino'); this.tweens.killTweensOf(this.toast); this.toast.setAlpha(1); this.tweens.add({targets:this.toast,alpha:0,delay:1800,duration:700});}
@@ -171,15 +174,22 @@ class Street extends Phaser.Scene{
     cam.zoomTo(this.loc==='casa'?2:(this.camBack||this.zooms[this.zi]),450,'Sine.easeInOut',true); this.camBack=null; this.backCall=this.time.delayedCall(460,()=>{if(!this.dlg){if(this.loc==='casa')cam.setBounds(RX0,RY,RW,RH); cam.startFollow(this.e,false,.09,.06);}});}
   renderDlg(){const d=this.dlg, m=this.mem[d.who]; let n=d.custom||d.tree[d.node];
     if(!d.custom&&!m.visti.includes(d.node))m.visti.push(d.node);
+    if(!d.custom&&d.who==='tom'&&this.casaSt.seduto&&n.risposte){const alt=d.tree.seduto, gia=m.visti.includes('sedia')||m.visti.includes('sedia2');
+      const r=n.risposte.flatMap(o=>o.azione!=='siede'?[o]:(!gia&&alt?[alt]:[])); n=Object.assign({},n,{risposte:r.length?r:[{testo:'«Va bene, papà.»',va:'inizio'}]});}
     if(!d.custom&&d.node==='inizio'){const r=(n.risposte||[]).filter(o=>!o.va||!m.visti.includes(o.va));   // new topics only
       n=r.length?Object.assign({},n,{risposte:r},m.visti.length>1?{dice:d.tree.altro||'«Che altro c\'è?»'}:{}):{dice:d.tree.finito||'«Per adesso ci siamo detti tutto.»'};}
     d.custom=null; if(n.nota)this.note(n.nota.id,n.nota.testo); if(n.azione)this.npcDo(d.who,n.azione);
-    this.dBox[1].setText(n.chi||d.tree.nome); this.dBox[2].setText(n.dice);
+    this.dBox[1].setText(n.chi||d.tree.nome); this.dBox[2].setText((d.aside?d.aside+' ':'')+n.dice); d.aside=null;
     d.opts=(n.risposte||[{testo:'(Saluta e vai)'}]).filter(o=>!o.costo||this.pennies>=o.costo).map(o=>({t:o.testo,go:o.va,costo:o.costo||0,azione:o.azione}));
     let y=537+this.dBox[2].height+10; this.dChoices.forEach((c,i)=>{const o=d.opts[i]; c.setText(o?(i+1)+'. '+o.t:''); c.setY(y); if(o)y+=c.height+3;});
     d.sel=0; d.cur=n; this.showDlg(true); this.markSel();}
   markSel(){this.dChoices.forEach((c,i)=>c.setColor(i===this.dlg.sel?'#2a2018':'#7a6550').setFontStyle(i===this.dlg.sel?'bold':''));}
-  choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo; if(o.azione)this.npcDo(d.who,o.azione); this.save();
+  tomSiedeDaSolo(){const n=this.npcs.find(q=>q.id==='tom'); if(!n||n.seat)return;
+    this.tweens.add({targets:n.img,alpha:0,duration:280,onComplete:()=>{this.npcDo('tom','siede'); this.tweens.add({targets:n.img,alpha:1,duration:380});}});}
+  choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo; if(o.azione)this.npcDo(d.who,o.azione);
+    if(d.who==='kit'&&!this.casaSt.seduto){this.kitQ=(this.kitQ||0)+1; this.kitSitAt=this.kitSitAt||(Math.random()<.5?2:3);   // at Eliza's 2nd or 3rd answer
+      if(this.kitQ>=this.kitSitAt){this.tomSiedeDaSolo(); d.aside='(Alle tue spalle Tom tira fuori la sedia dal tavolo e ci si lascia cadere sopra.)';}}
+    this.save();
     if(o.go){d.node=o.go; this.renderDlg();} else this.endTalk();}
   eye(on){this.eyeOn=on; this.eyeLast=undefined; this.eyeTag.setVisible(on); this.eyeVig.setVisible(on); if(!on)this.eyeTxt.setVisible(false);}
   look(){ // while the eye is on: Eliza comments on what is closest; most things are just things
@@ -232,7 +242,10 @@ class Street extends Phaser.Scene{
       const dx=this.e.x-n.x, near=this.loc==='casa'&&Math.abs(dx)<(n.near?80:60)&&!this.air; n.near=near;
       const talking=this.dlg&&this.dlg.who===n.id; if(near||talking){if(dx>20)n.face=1; else if(dx<-20)n.face=-1;}
       const play=n.id==='kit'&&this.dlg&&this.dlg.who==='tom';
-      if(n.seat){n.face=-1;} const key=n.seat?'tom3':play?'kit3':(talking?n.keys[1]:n.keys[0]), I=PERS[key], kx=play?Math.round(RX0+2050*RS):n.x;
+      if(n.seat){n.face=-1; const st=this.casaSt;
+        if(PERS.tom4&&!st.bevuto&&this.loc==='casa'){n.sitT+=Math.min(dms/1000,.05); if(n.sitT>8&&!n.drinkT){n.drinkT=3.2; this.mugGone.setVisible(true);}
+          if(n.drinkT){n.drinkT-=Math.min(dms/1000,.05); if(n.drinkT<=0){n.drinkT=0; st.bevuto=true; this.mugGone.setVisible(false); this.save();}}}}
+      const key=n.seat?(n.drinkT?'tom4':'tom3'):play?'kit3':(talking?n.keys[1]:n.keys[0]), I=PERS[key], kx=play?Math.round(RX0+2050*RS):n.x;
       if(n.id==='kit'){const g=this.marble, dt3=Math.min(dms/1000,.05); g.clear(); n.img.setAngle(0);
         if(play){n.face=1; const m=this.mb=this.mb||{x:0,v:0,wait:.6}, hand=kx+16, wall=kx+46;   // Kit flicks the marble at the edge of the mattress; it bounces back and he waits
           if(m.wait>0){m.wait-=dt3; m.x=Math.min(m.x,0); if(m.wait<=0){m.x=0; m.v=70+Math.random()*25;}}
