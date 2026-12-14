@@ -7,7 +7,7 @@ const GROUND=700, TALL=165, C=TALL/(H*S), SC=1.4, W=Math.round(3456*SC), BASE=GR
 
 class Street extends Phaser.Scene{
   preload(){for(const [k,e] of ELIZA_PEZZI)this.load.image(k,'img/eliza/'+k+'.'+e); this.load.image('broad_street','img/broad_street.jpg'); this.load.image('casa_carter','img/casa_carter.jpg'); this.load.image('casa_gamba_tavolo','img/casa_gamba_tavolo.png'); this.load.image('casa_tazza_via','img/casa_tazza_via.png'); for(const k in PERS)this.load.image(k,'img/'+k+'.webp');
-    for(const k in OB)this.load.image(k,'img/'+k+'.png'); for(const k of ['danny1','danny4'])this.load.image(k,'img/'+k+'.webp'); this.load.image('barile','img/barile.webp'); this.load.image('pompa2','img/pompa2.webp'); this.load.image('maniglia2','img/maniglia2.webp'); for(let i=1;i<=3;i++)this.load.image('j_tubo'+i,'img/tubo'+i+'.webp');}
+    for(const k in OB)this.load.image(k,'img/'+k+'.png'); for(const k of ['danny1','danny4'])this.load.image(k,'img/'+k+'.webp'); this.load.image('barile','img/barile.webp'); this.load.image('pompa2','img/pompa2.webp'); this.load.image('maniglia2','img/maniglia2.webp'); for(let i=1;i<=3;i++)this.load.image('j_tubo'+i,'img/tubo'+i+'.webp'); for(const k of ['bollitore','seduta'])this.load.image('j_'+k,'img/eliza/j_'+k+'.png');}
   create(){
     // ---- the street: one painted scene; lamps and pump are cut out of it so Eliza can pass behind them
     const cam=this.cameras.main; cam.setBackgroundColor('#e3d6bb'); this.clocks=[]; this.obs=[];
@@ -189,14 +189,15 @@ class Street extends Phaser.Scene{
   // Eliza puts the kettle on, then sits on the stool across the table from Tom; the talk goes on from node `va`
   bollitore(va){const d=this.dlg, cam=this.cameras.main, P=(x,y)=>({x:Math.round(RX0+x*RS),gy:Math.round(RY+y*RS)});
     this.showDlg(false); cam.startFollow(this.e,false,.09,.06);
-    const toFire=[P(this.e.x>RX0+1100*RS?1100:(this.e.x-RX0)/RS,1300),P(800,1300),P(800,1112)], toStool=[P(800,1222),P(905,1222),P(938,1214)];
-    this.seq={path:toFire,arrive:()=>{this.dir=-1; this.ePose='bollitore'; this.steamT=0; this.seq.path=null;
+    const toFire=[P(this.e.x>RX0+1100*RS?1100:(this.e.x-RX0)/RS,1300),P(575,1300),P(575,1102)], toStool=[P(575,1250),P(905,1250),P(938,1214)];   // she stands left of the hearth and reaches right to the kettle
+    this.seq={path:toFire,arrive:()=>{this.dir=1; this.ePose='bollitore'; this.steamT=0; this.seq.path=null;
       this.time.delayedCall(2600,()=>{this.ePose=null; this.seq.path=toStool; this.seq.arrive=()=>{
         this.seq=null; this.eSeat=true; this.ePose='seduta'; this.dir=1; this.e.x=Math.round(RX0+938*RS);
         const t=this.npcs.find(n=>n.id==='tom'), Z=2.4; cam.stopFollow(); cam.pan((this.e.x+t.x)/2,this.gy-130/Z,500,'Sine.easeInOut',true);
         d.node=va; this.renderDlg();};});}};}
   choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo;
     if(o.azione==='bollitore'){this.save(); this.bollitore(o.go); return;}
+    if(this.eSeat&&/^\(Bere un sorso/.test(o.t)&&JI.sorso){this.ePose='sorso'; this.time.delayedCall(1800,()=>{if(this.eSeat)this.ePose='seduta';});}
     if(o.azione)this.npcDo(d.who,o.azione);
     if(d.who==='kit'&&!this.casaSt.seduto){this.kitQ=(this.kitQ||0)+1; this.kitSitAt=this.kitSitAt||(Math.random()<.5?2:3);   // at Eliza's 2nd or 3rd answer
       if(this.kitQ>=this.kitSitAt){this.npcDo('tom','siede');}}
