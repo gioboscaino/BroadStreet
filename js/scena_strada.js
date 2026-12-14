@@ -70,7 +70,7 @@ class Street extends Phaser.Scene{
     this.casaSt={seduto:false,bevuto:false};
     // the table's front leg, cut from the painting, so seated Tom's far foot goes behind it
     this.add.image(RX0+1346*RS,RY+960*RS,'casa_gamba_tavolo').setOrigin(0).setDisplaySize(38*RS,276*RS).setDepth(Math.round(RY+SEAT[1]*RS)+.5);
-    this.marble=this.add.graphics().setDepth(GROUND+13);
+    this.marble=this.add.graphics().setDepth(GROUND+13); this.steamG=this.add.graphics().setDepth(-2990);
     this.doorHint=framed(this,0,0,'').setDepth(5000).setVisible(false);
     // place names: shown at the top of the screen when Eliza enters a stretch of street
     this.places=[{name:'Broad Street',x0:0,x1:1500*SC},{name:'Cambridge Street',x0:1560*SC,x1:2010*SC},{name:'Broad Street',x0:2060*SC,x1:W},{name:'Casa Carter',x0:RX0,x1:RX0+RW}];
@@ -113,7 +113,7 @@ class Street extends Phaser.Scene{
   setLoc(loc,instant){const cam=this.cameras.main, go=()=>{
       this.loc=loc; this.onRoof=null; this.climb=null; this.air=false; this.vy=0;
       if(loc==='casa'){this.xmin=RX0+51; this.xmax=RX0+RW-35; this.zmin=Math.round(RY+1280*RS); this.zmax=Math.round(RY+1392*RS);
-        cam.setBounds(RX0,RY,RW,RH); cam.setZoom(2); if(!instant){this.e.x=CASA_PORTA+20; this.gy=this.fy=this.zmin+10; this.dir=1;}}
+        cam.setBounds(RX0,RY,RW,RH); cam.setZoom(2); if(!instant){this.e.x=CASA_PORTA+20; this.gy=this.fy=this.zmin+10; this.dir=1;} else this.gy=this.fy=Phaser.Math.Clamp(this.gy,this.zmin,this.zmax);}
       else {this.xmin=70; this.xmax=W-70; this.zmin=ZMIN; this.zmax=ZMAX; cam.setBounds(0,OY,W,Math.round(1152*SC)); cam.setZoom(this.zooms[this.zi]);
         if(!instant){this.e.x=CASA_STRADA; this.gy=this.fy=GROUND; this.dir=-1;}}
       cam.startFollow(this.e,false,.09,.06); cam.centerOn(this.e.x,this.gy-80); this.save();};
@@ -121,7 +121,7 @@ class Street extends Phaser.Scene{
   npcDo(who,what,instant){const n=this.npcs.find(q=>q.id===who); if(!n)return;
     if(what==='siede'&&!n.seat&&!n.walk&&!instant){n.walk={x0:n.x,y0:n.y,x1:Math.round(RX0+SEAT[0]*RS)+14,y1:Math.round(RY+SEAT[1]*RS),t:0}; this.casaSt.seduto=true; return;}   // walks to the table first
     if(what==='siede'&&!n.seat){n.walk=null; n.seat=true; n.sitT=0; this.casaSt.seduto=true; n.key=null; n.x=Math.round(RX0+SEAT[0]*RS)+25; n.hint.setPosition(n.x,Math.round(RY+SEAT[1]*RS)-160); n.img.setDepth(Math.round(RY+SEAT[1]*RS));}}           // Tom sits down in his armchair
-  frozen(){return !!(this.dlg||this.book||this.busy);}
+  frozen(){return !!(this.dlg||this.book||this.busy||this.seq);}
   buildUI(){
     const F='"IM Fell English", Georgia, serif', ink='#2a2018', paper=0xefe3c8;
     this.ui=this.add.layer(); this.cameras.main.ignore(this.ui);
@@ -169,12 +169,13 @@ class Street extends Phaser.Scene{
       risposte:[{testo:'«Riprendiamo il discorso di prima.»',va:m.sospeso},{testo:'«Parliamo d\'altro.»',va:'inizio'}]};
     m.sospeso=null; this.renderDlg();
     const cam=this.cameras.main, o=who==='danny'?this.danny:this.npcs.find(n=>n.id===who), mx=o?(this.e.x+o.x)/2:this.e.x, Z=this.loc==='casa'?2.4:1.9;
-    if(this.backCall)this.backCall.remove(); if(!this.camBack)this.camBack=cam.zoom; if(this.loc==='casa')cam.setBounds(RX0,RY,RW,RH+Math.round(230/Z));   // room for the text box under the floor cam.stopFollow(); cam.zoomTo(Z,500,'Sine.easeInOut',true);
+    if(this.backCall)this.backCall.remove(); if(!this.camBack)this.camBack=cam.zoom; if(this.loc==='casa')cam.setBounds(RX0,RY,RW,RH+Math.round(230/Z));   cam.stopFollow(); cam.zoomTo(Z,500,'Sine.easeInOut',true);   // room for the text box under the floor
     cam.pan(mx,this.gy-130/Z,500,'Sine.easeInOut',true);}   // feet just above the text box       // speakers in the upper part, the text box below them
   endTalk(){this.dlg=null; this.showDlg(false); const cam=this.cameras.main;
     cam.zoomTo(this.loc==='casa'?2:(this.camBack||this.zooms[this.zi]),450,'Sine.easeInOut',true); this.camBack=null; this.backCall=this.time.delayedCall(460,()=>{if(!this.dlg){if(this.loc==='casa')cam.setBounds(RX0,RY,RW,RH); cam.startFollow(this.e,false,.09,.06);}});}
   renderDlg(){const d=this.dlg, m=this.mem[d.who]; let n=d.custom||d.tree[d.node];
     if(!d.custom&&!m.visti.includes(d.node))m.visti.push(d.node);
+    if(!d.custom&&d.who==='tom'&&n.risposte&&n.risposte.some(o=>o.azione==='bollitore')&&(!this.casaSt.seduto||m.visti.includes('te')))n=Object.assign({},n,{risposte:n.risposte.filter(o=>o.azione!=='bollitore')});
     if(!d.custom&&d.who==='tom'&&this.casaSt.seduto&&n.risposte){const alt=d.tree.seduto, gia=m.visti.includes('sedia')||m.visti.includes('sedia2');
       const r=n.risposte.flatMap(o=>o.azione!=='siede'?[o]:(!gia&&alt?[alt]:[])); n=Object.assign({},n,{risposte:r.length?r:[{testo:'«Va bene, papà.»',va:'inizio'}]});}
     if(!d.custom&&d.node==='inizio'){const r=(n.risposte||[]).filter(o=>!o.va||!m.visti.includes(o.va));   // new topics only
@@ -185,7 +186,18 @@ class Street extends Phaser.Scene{
     let y=537+this.dBox[2].height+10; this.dChoices.forEach((c,i)=>{const o=d.opts[i]; c.setText(o?(i+1)+'. '+o.t:''); c.setY(y); if(o)y+=c.height+3;});
     d.sel=0; d.cur=n; this.showDlg(true); this.markSel();}
   markSel(){this.dChoices.forEach((c,i)=>c.setColor(i===this.dlg.sel?'#2a2018':'#7a6550').setFontStyle(i===this.dlg.sel?'bold':''));}
-  choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo; if(o.azione)this.npcDo(d.who,o.azione);
+  // Eliza puts the kettle on, then sits on the stool across the table from Tom; the talk goes on from node `va`
+  bollitore(va){const d=this.dlg, cam=this.cameras.main, P=(x,y)=>({x:Math.round(RX0+x*RS),gy:Math.round(RY+y*RS)});
+    this.showDlg(false); cam.startFollow(this.e,false,.09,.06);
+    const toFire=[P(this.e.x>RX0+1100*RS?1100:(this.e.x-RX0)/RS,1300),P(800,1300),P(800,1112)], toStool=[P(800,1222),P(905,1222),P(938,1214)];
+    this.seq={path:toFire,arrive:()=>{this.dir=-1; this.ePose='bollitore'; this.steamT=0; this.seq.path=null;
+      this.time.delayedCall(2600,()=>{this.ePose=null; this.seq.path=toStool; this.seq.arrive=()=>{
+        this.seq=null; this.eSeat=true; this.ePose='seduta'; this.dir=1; this.e.x=Math.round(RX0+938*RS);
+        const t=this.npcs.find(n=>n.id==='tom'), Z=2.4; cam.stopFollow(); cam.pan((this.e.x+t.x)/2,this.gy-130/Z,500,'Sine.easeInOut',true);
+        d.node=va; this.renderDlg();};});}};}
+  choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo;
+    if(o.azione==='bollitore'){this.save(); this.bollitore(o.go); return;}
+    if(o.azione)this.npcDo(d.who,o.azione);
     if(d.who==='kit'&&!this.casaSt.seduto){this.kitQ=(this.kitQ||0)+1; this.kitSitAt=this.kitSitAt||(Math.random()<.5?2:3);   // at Eliza's 2nd or 3rd answer
       if(this.kitQ>=this.kitSitAt){this.npcDo('tom','siede');}}
     this.save();
@@ -201,6 +213,7 @@ class Street extends Phaser.Scene{
     const h=Math.floor(this.gameMin/60);
     this.hudDate.setText(DAYS[this.day]); this.hudTime.setText('Ore '+this.stamp()+'      Penny: '+this.pennies);
     if(this.book){if(J(k.TAB)||J(k.ESC))this.openBook(false); return;}
+    if(this.seq)return;   // Eliza is doing something: keys wait
     if(this.dlg){const d=this.dlg, n=d.opts.length;
       if(J(k.UP)||J(k.W)){d.sel=(d.sel+n-1)%n;this.markSel();} if(J(k.DOWN)||J(k.S)){d.sel=(d.sel+1)%n;this.markSel();}
       [k.ONE,k.TWO,k.THREE,k.FOUR].forEach((kk,i)=>{if(J(kk))this.choose(i);});
@@ -237,6 +250,8 @@ class Street extends Phaser.Scene{
       if(this.loc==='strada'&&free&&Math.abs(this.e.x-CASA_STRADA)<40&&this.gy<GROUND+25)door={x:CASA_STRADA,y:BASE-150,t:'E: entra in casa',to:'casa'};
       if(this.loc==='casa'&&free&&Math.abs(this.e.x-CASA_PORTA)<45)door={x:CASA_PORTA,y:GROUND-200,t:'E: esci in strada',to:'strada'};
       this.doorHint.setVisible(!!door); if(door){this.doorHint.setText(door.t).setPosition(door.x,door.y); if(this.eDown){this.eDown=false; this.doorHint.setVisible(false); this.setLoc(door.to);}}}
+    if(this.steamT!==undefined){this.steamT+=Math.min(dms/1000,.05); const g=this.steamG, sx=RX0+748*RS, sy=RY+872*RS, f=Math.min(1,this.steamT/3); g.clear();   // the kettle on the fire: steam from the spout
+      for(let k=0;k<7;k++){const u=(this.t*.45+k/7)%1; g.fillStyle(0xf3ead6,(1-u)*.55*f).fillCircle(sx-u*6+Math.sin(u*7+k)*2.5,sy-u*34,1.6+u*4.5);}}
     for(const n of this.npcs){ // people at home
       const dx=this.e.x-n.x, near=this.loc==='casa'&&Math.abs(dx)<(n.near?80:60)&&!this.air; n.near=near;
       const talking=this.dlg&&this.dlg.who===n.id; if(near||talking){if(dx>20)n.face=1; else if(dx<-20)n.face=-1;}
@@ -299,7 +314,12 @@ class Street extends Phaser.Scene{
      cam.followOffset.y=this.loc==='strada'?.32*720/cam.zoom:0;}
     const dt=Math.min(dms/1000,.05), k=this.k; this.t+=dt;
     const fz=this.frozen(), l=!fz&&(k.A.isDown||k.LEFT.isDown), r=!fz&&(k.D.isDown||k.RIGHT.isDown);
-    const mv=(r?1:0)-(l?1:0), mz=fz?0:((k.S.isDown||k.DOWN.isDown)?1:0)-((k.W.isDown||k.UP.isDown)?1:0), moving=mv!==0||mz!==0, run=!fz&&k.SHIFT.isDown&&moving;
+    let mv=(r?1:0)-(l?1:0), mz=fz?0:((k.S.isDown||k.DOWN.isDown)?1:0)-((k.W.isDown||k.UP.isDown)?1:0);
+    if(this.eSeat&&!fz&&(mv||mz)){this.eSeat=false; this.ePose=null; mv=mz=0; this.seq={path:[{x:this.e.x-12,gy:this.zmin+8}],arrive:()=>{this.seq=null;}};}   // she gets up and steps back onto the free floor
+    const sq=this.seq; if(sq&&sq.path&&sq.path.length){const t=sq.path[0], dx=t.x-this.e.x, dz=t.gy-this.gy;   // walking on her own
+      if(Math.abs(dx)<4)this.e.x=t.x; if(Math.abs(dz)<4){this.fy+=t.gy-this.gy; this.gy=t.gy;}
+      mv=this.e.x!==t.x?Math.sign(dx):0; mz=this.gy!==t.gy?Math.sign(dz):0; if(!mv&&!mz){sq.path.shift(); if(!sq.path.length&&sq.arrive)sq.arrive();}}
+    const moving=mv!==0||mz!==0, run=!fz&&k.SHIFT.isDown&&moving;
     if(mv!==0)this.dir=mv;
     const speed=run?155:68, freq=run?2.2:1.55, legA=run?26:15, armA=run?28:17, lean=run?7:1.5;
     this.amp+=((moving?1:0)-this.amp)*Math.min(1,dt*(moving?6:9)); if(!moving&&this.amp<.003)this.amp=0;
@@ -329,7 +349,7 @@ class Street extends Phaser.Scene{
       }
       this.e.x=nx;}
     if(this.fy===undefined)this.fy=GROUND;
-    if(mz!==0&&!this.climb&&!this.onRoof&&!onBarrel){const ng=Phaser.Math.Clamp(this.gy+mz*speed*1.1*dt,this.zmin,this.zmax), d=ng-this.gy; this.gy=ng; this.fy+=d; if(this.y0!==undefined)this.y0+=d;}
+    if(mz!==0&&!this.climb&&!this.onRoof&&!onBarrel){const ng=this.seq?this.gy+mz*speed*1.1*dt:Phaser.Math.Clamp(this.gy+mz*speed*1.1*dt,this.zmin,this.zmax), d=ng-this.gy; this.gy=ng; this.fy+=d; if(this.y0!==undefined)this.y0+=d;}
     this.ds=1+(this.gy-GROUND)*.0011;
     const jumpKey=!fz&&Phaser.Input.Keyboard.JustDown(k.SPACE);
     if(!this.air&&!this.pre&&!this.climb&&jumpKey)this.pre=.08;
@@ -369,7 +389,7 @@ class Street extends Phaser.Scene{
     // drawn poses for the jump phases
     let pose=null;
     const ahead=Math.min(groundAt(this.e.x,this.fy),groundAt(this.e.x+this.dir*40,this.fy)), goingUp=ahead<this.y0-5; // landing higher than take-off: no falling pose
-    if(this.climb){const c=this.climb; if(c.t>0)c.last=(Math.floor(c.t/.5)%2)?'tubo3':'tubo2'; pose=c.last||'tubo1';} else if(this.pre)pose='stacco'; else if(this.air)pose=(this.vy<-80||goingUp)?'salita':'discesa'; else if(this.land>.3)pose='atterraggio';
+    if(this.ePose&&JI[this.ePose])pose=this.ePose; else if(this.climb){const c=this.climb; if(c.t>0)c.last=(Math.floor(c.t/.5)%2)?'tubo3':'tubo2'; pose=c.last||'tubo1';} else if(this.pre)pose='stacco'; else if(this.air)pose=(this.vy<-80||goingUp)?'salita':'discesa'; else if(this.land>.3)pose='atterraggio';
     this.e.setAlpha(pose?0:1); this.jp.setVisible(!!pose);
     if(pose){const I=JI[pose];this.jp.setTexture('j_'+pose).setOrigin(I.cx/I.w,1).setPosition(this.e.x,this.fy);const sc=(I.ps?I.ps/I.f:this.PS)*this.ds;this.jp.setScale(I.noflip?sc:sc*(this.dir<0?1:-1)*(I.flip?-1:1),sc);}
     this.e.scaleX=C*this.ds*(this.dir<0?1:-1); this.e.scaleY=C*this.ds; this.e.setDepth(this.gy); this.jp.setDepth(this.gy);

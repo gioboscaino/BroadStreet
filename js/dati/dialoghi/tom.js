@@ -3,6 +3,9 @@
 // azione: 'siede' fa sedere Tom sulla sua sedia (su un blocco o su una risposta).
 // Se Tom si è già seduto da solo (mentre Eliza parlava con Kit), le risposte «Siediti»
 // vengono sostituite dalla risposta 'seduto' qui sotto; dopo che si è parlato della sedia spariscono.
+// azione: 'bollitore' fa andare Eliza al focolare a mettere su il bollitore e poi a sedersi sullo sgabello
+// di fronte a Tom; il dialogo riprende dal nodo indicato in 'va'. La risposta compare solo se Tom è seduto
+// e sparisce dopo che il tè è stato fatto.
 
 DIALOGHI.tom = {
   nome: 'Tom Carter',
@@ -88,7 +91,8 @@ DIALOGHI.tom = {
     dice: 'Tom si lascia cadere sulla sedia e chiude gli occhi. «Questa l\'ha comprata tua madre, al mercato di Berwick Street. Diceva che un uomo che lavora sotto terra deve avere almeno una sedia con i braccioli.» Riapre gli occhi e guarda lo scialle a quadri sulle tue spalle. «Te lo sei preso subito, eh.»',
     risposte: [
       { testo: '«Era suo. Mi piace portarlo.»', va: 'mamma' },
-      { testo: '(Non dire niente)', va: 'silenzio' }
+      { testo: '(Non dire niente)', va: 'silenzio' },
+      { testo: '(Mettere su il bollitore)', azione: 'bollitore', va: 'te' }
     ]
   },
 
@@ -96,7 +100,8 @@ DIALOGHI.tom = {
     dice: '«Ho la schiena a pezzi.» Tom passa il pollice sul bracciolo, dove la vernice se n\'è andata. «Questa l\'ha comprata tua madre, al mercato di Berwick Street. Diceva che un uomo che lavora sotto terra deve avere almeno una sedia con i braccioli.» Poi guarda lo scialle a quadri sulle tue spalle. «Te lo sei preso subito, eh.»',
     risposte: [
       { testo: '«Era suo. Mi piace portarlo.»', va: 'mamma' },
-      { testo: '(Non dire niente)', va: 'silenzio' }
+      { testo: '(Non dire niente)', va: 'silenzio' },
+      { testo: '(Mettere su il bollitore)', azione: 'bollitore', va: 'te' }
     ]
   },
 
@@ -120,7 +125,7 @@ DIALOGHI.tom = {
     dice: '«Già. Ho pensato: se le cantine e le fogne le pulisco io, l\'aria di Soho resta buona, e a voi due non succede.» Si gratta la barba. «Sciocchezze da vecchio. Però dormo meglio.»',
     nota: { id: 'tom_mamma', testo: 'Papà è convinto che la mamma sia morta per l\'aria cattiva della conceria. Per questo pulisce cantine e pozzi neri.' },
     risposte: [
-      { testo: '(Mettere su il bollitore)', va: 'te' },
+      { testo: '(Mettere su il bollitore)', azione: 'bollitore', va: 'te' },
       { testo: '«Buonanotte, papà.»' }
     ]
   },
@@ -129,14 +134,40 @@ DIALOGHI.tom = {
     dice: '«Lo so.» Non sembra convinto. «Lo so.»',
     nota: { id: 'tom_mamma', testo: 'Papà è convinto che la mamma sia morta per l\'aria cattiva della conceria. Per questo pulisce cantine e pozzi neri.' },
     risposte: [
-      { testo: '(Mettere su il bollitore)', va: 'te' },
+      { testo: '(Mettere su il bollitore)', azione: 'bollitore', va: 'te' },
       { testo: '«Buonanotte, papà.»' }
     ]
   },
 
   te: {
-    dice: 'Mentre il bollitore comincia a brontolare, Tom ti guarda e sorride. «Il tè, come lei. Lo lasciava bollire finché il bollitore non fischiava come un treno. Io il tè non l\'ho mai capito.» Ti fa l\'occhiolino. «Ma a lei piaceva bollente, e a te pure.»',
+    dice: 'Il bollitore brontola, poi fischia. Versi il tè nella tazza sbeccata della mamma e ti siedi sullo sgabello, di fronte a papà. Lui ti guarda e sorride. «Il tè, come faceva lei. Lo lasciava bollire finché il bollitore non fischiava come un treno.» Ti fa l\'occhiolino. «A lei piaceva bollente, e a te pure.»',
     risposte: [
+      { testo: '«Ne vuoi un po\'?»', va: 'te_tom' },
+      { testo: '«Me l\'ha insegnato lei.»', va: 'insegnato' }
+    ]
+  },
+
+  te_tom: {
+    dice: '«Il tè? Roba da signore.» Tom alza la sua tazza di latta, piena dell\'acqua del secchio. «Questa è l\'acqua della pompa di Broad Street. Fresca, limpida, la migliore di Soho: c\'è gente che viene da lontano apposta per riempirci la brocca. Che bisogno c\'è di farla bollire?»',
+    nota: { id: 'acqua_tom', testo: 'Papà beve l\'acqua della pompa così com\'è, senza bollirla. Io la bevo solo nel tè, bollita a lungo come faceva la mamma.' },
+    risposte: [
+      { testo: '«Me l\'ha insegnato lei, a farla bollire.»', va: 'insegnato' },
+      { testo: '(Bere un sorso e cambiare discorso)', va: 'inizio' }
+    ]
+  },
+
+  insegnato: {
+    dice: '«Lo so.» Tom guarda il fuoco. «Ti metteva in piedi su quello sgabello, perché arrivassi al bollitore. E tu contavi ad alta voce finché non fischiava. Arrivavi a duecento, certe sere.» Ride piano, ed è la prima volta stasera.',
+    risposte: [
+      { testo: '«Duecentotrentasette. Il record.»', va: 'record' },
+      { testo: '(Bere un sorso e cambiare discorso)', va: 'inizio' }
+    ]
+  },
+
+  record: {
+    dice: '«Duecentotrentasette.» Tom scuote la testa. «Hai la memoria di tua madre. Lei non dimenticava niente, nemmeno i debiti del fornaio.»',
+    risposte: [
+      { testo: '(Bere un sorso e cambiare discorso)', va: 'inizio' },
       { testo: '«Buonanotte, papà.»' }
     ]
   }
