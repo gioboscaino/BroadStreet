@@ -233,9 +233,16 @@ class Street extends Phaser.Scene{
       const talking=this.dlg&&this.dlg.who===n.id; if(near||talking){if(dx>20)n.face=1; else if(dx<-20)n.face=-1;}
       const play=n.id==='kit'&&this.dlg&&this.dlg.who==='tom';
       if(n.seat){n.face=-1;} const key=n.seat?'tom3':play?'kit3':(talking?n.keys[1]:n.keys[0]), I=PERS[key], kx=play?Math.round(RX0+2050*RS):n.x;
-      if(n.id==='kit'){const T=this.time.now/1000, g=this.marble; g.clear(); n.img.setAngle(play?Math.sin(T*2.3)*4:0);
-        if(play){const mx=kx-30+Math.sin(T*1.6)*22, my=n.y-2; g.fillStyle(0x2a2018,.35).fillEllipse(mx+1,my+1.5,7,2.5).fillStyle(0x5a6a72).fillCircle(mx,my-2.5,3).fillStyle(0xe9f0ee,.9).fillCircle(mx-1,my-3.5,1);
-          if(Math.sin(T*1.6)<-.9)n.face=-1; else if(Math.sin(T*1.6)>.9)n.face=1;}}
+      if(n.id==='kit'){const g=this.marble, dt3=Math.min(dms/1000,.05); g.clear(); n.img.setAngle(0);
+        if(play){n.face=1; const m=this.mb=this.mb||{x:0,v:0,wait:.6}, hand=kx+16, wall=kx+46;   // Kit flicks the marble at the edge of the mattress; it bounces back and he waits
+          if(m.wait>0){m.wait-=dt3; m.x=Math.min(m.x,0); if(m.wait<=0){m.x=0; m.v=70+Math.random()*25;}}
+          else {m.x+=m.v*dt3; m.v-=Math.sign(m.v)*38*dt3; if(hand+m.x>=wall-3&&m.v>0){m.x=wall-3-hand; m.v=-m.v*.55;}
+            if(Math.abs(m.v)<4||m.x<0){m.v=0; if(m.x<0)m.x=0; m.wait=1.2+Math.random()*.8;}}
+          const ball=(x,c)=>{const y=n.y-5; g.fillStyle(0x2a2018,.3).fillEllipse(x+1,y+3,8,2.4).fillStyle(c).fillCircle(x,y,3.4).lineStyle(.8,0x2a2018,.8).strokeCircle(x,y,3.4).fillStyle(0xf3ead6,.95).fillCircle(x-1.2,y-1.3,1);};
+          if(m.hitT===undefined)m.hitT=0; if(m.v<0&&m.prevV>0)m.hitT=.25; m.prevV=m.v; m.hitT=Math.max(0,m.hitT-dt3);
+          ball(wall+4+(m.hitT>0?Math.sin(m.hitT*40)*1.5:0),0x7a5e48);   // the target marble, nudged when hit
+          ball(hand+m.x,0x6e7273);}
+        else this.mb=null;}
       if(key!==n.key||n.face!==n.lf){n.key=key; n.lf=n.face; const px=n.seat?Math.round(RX0+SEAT[0]*RS):kx, py=n.seat?Math.round(RY+SEAT[1]*RS):n.y; n.img.setTexture(key).setOrigin(I.cx/I.w,1).setScale(n.face<0?n.s:-n.s,n.s).setPosition(px,py);}
       n.hint.setVisible(near&&!this.frozen());
       if(near&&!this.frozen()&&this.eDown){this.eDown=false; this.talk(n.id);}}
