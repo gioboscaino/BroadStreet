@@ -7,7 +7,7 @@ const GROUND=700, TALL=165, C=TALL/(H*S), SC=1.4, W=Math.round(3456*SC), BASE=GR
 
 class Street extends Phaser.Scene{
   preload(){for(const [k,e] of ELIZA_PEZZI)this.load.image(k,'img/eliza/'+k+'.'+e); this.load.image('broad_street','img/broad_street.jpg'); this.load.image('casa_carter','img/casa_carter.jpg'); this.load.image('casa_gamba_tavolo','img/casa_gamba_tavolo.png'); this.load.image('casa_tazza_via','img/casa_tazza_via.png'); for(const k in PERS)this.load.image(k,'img/'+k+'.webp');
-    for(const k in OB)this.load.image(k,'img/'+k+'.png'); for(const k of ['danny1','danny4'])this.load.image(k,'img/'+k+'.webp'); this.load.image('barile','img/barile.webp'); this.load.image('pompa2','img/pompa2.webp'); this.load.image('maniglia2','img/maniglia2.webp'); for(let i=1;i<=3;i++)this.load.image('j_tubo'+i,'img/tubo'+i+'.webp'); for(const k of ['bollitore','seduta'])this.load.image('j_'+k,'img/eliza/j_'+k+'.png');}
+    for(const k in OB)this.load.image(k,'img/'+k+'.png'); for(const k of ['danny1','danny4'])this.load.image(k,'img/'+k+'.webp'); this.load.image('barile','img/barile.webp'); this.load.image('pompa2','img/pompa2.webp'); this.load.image('maniglia2','img/maniglia2.webp'); for(let i=1;i<=3;i++)this.load.image('j_tubo'+i,'img/tubo'+i+'.webp'); for(const k of ['bollitore','seduta','sorso'])this.load.image('j_'+k,'img/eliza/j_'+k+'.png');}
   create(){
     // ---- the street: one painted scene; lamps and pump are cut out of it so Eliza can pass behind them
     const cam=this.cameras.main; cam.setBackgroundColor('#e3d6bb'); this.clocks=[]; this.obs=[];
