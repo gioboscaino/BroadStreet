@@ -188,7 +188,7 @@ class Street extends Phaser.Scene{
     this.tweens.add({targets:n.img,alpha:0,duration:280,onComplete:()=>{this.npcDo('tom','siede'); this.tweens.add({targets:n.img,alpha:1,duration:380});}});}
   choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo; if(o.azione)this.npcDo(d.who,o.azione);
     if(d.who==='kit'&&!this.casaSt.seduto){this.kitQ=(this.kitQ||0)+1; this.kitSitAt=this.kitSitAt||(Math.random()<.5?2:3);   // at Eliza's 2nd or 3rd answer
-      if(this.kitQ>=this.kitSitAt){this.tomSiedeDaSolo(); d.aside='(Alle tue spalle Tom tira fuori la sedia dal tavolo e ci si lascia cadere sopra.)';}}
+      if(this.kitQ>=this.kitSitAt){this.tomSiedeDaSolo();}}
     this.save();
     if(o.go){d.node=o.go; this.renderDlg();} else this.endTalk();}
   eye(on){this.eyeOn=on; this.eyeLast=undefined; this.eyeTag.setVisible(on); this.eyeVig.setVisible(on); if(!on)this.eyeTxt.setVisible(false);}

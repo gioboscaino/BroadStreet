@@ -10,7 +10,7 @@ DIALOGHI.tom = {
   altro: '«E poi? Dimmi pure, che stasera non ho fretta.»',
   finito: 'Tom sbadiglia. «Basta chiacchiere per stasera, Eliza. Domani mi alzo prima delle cinque.»',
 
-  seduto: { testo: '«Sei stanco morto, eh?»', va: 'sedia2' },
+  seduto: { testo: '«Sei proprio stanco, eh?»', va: 'sedia2' },
 
   inizio: {
     dice: '«Ah, sei tu. Chiudi bene la porta, che dalle scale sale la puzza della cantina.» Tom si strofina le mani sui pantaloni. Sono ancora grigie di calce.',
@@ -93,7 +93,7 @@ DIALOGHI.tom = {
   },
 
   sedia2: {
-    dice: '«Stanco morto.» Tom passa il pollice sul bracciolo, dove la vernice se n\'è andata. «Questa l\'ha comprata tua madre, al mercato di Berwick Street. Diceva che un uomo che lavora sotto terra deve avere almeno una sedia con i braccioli.» Poi guarda lo scialle a quadri sulle tue spalle. «Te lo sei preso subito, eh.»',
+    dice: '«Ho la schiena a pezzi.» Tom passa il pollice sul bracciolo, dove la vernice se n\'è andata. «Questa l\'ha comprata tua madre, al mercato di Berwick Street. Diceva che un uomo che lavora sotto terra deve avere almeno una sedia con i braccioli.» Poi guarda lo scialle a quadri sulle tue spalle. «Te lo sei preso subito, eh.»',
     risposte: [
       { testo: '«Era suo. Mi piace portarlo.»', va: 'mamma' },
       { testo: '(Non dire niente)', va: 'silenzio' }
