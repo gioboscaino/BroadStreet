@@ -2,7 +2,7 @@ const S=R.S, H=R.H, P=R.P, FX=200;
 const CLK={bottega1:['orologio1',207,330,34],bottega2:['orologio2',190,330,32],birreria2:['orologio3',315,600,40],birreria1:['orologio4',260,560,38],pub1:['orologio5',300,330,20]};
 const PERS={"kit1": {"w": 93, "h": 349, "cx": 41.0}, "kit2": {"w": 179, "h": 336, "cx": 116.5}, "kit3": {"w": 166, "h": 219, "cx": 77.5}, "tom1": {"w": 117, "h": 409, "cx": 51.0}, "tom2": {"w": 194, "h": 347, "cx": 112.0}, "tom3": {"w": 203, "h": 321, "cx": 52.0}};
 // Casa Carter: the room painting (2816x1408 in its own pixels) sits to the right of the street; its floor row 1300 is at GROUND
-const SEAT=[1385,1222], RS=165/650, RX0=Math.round(3456*1.4)+600, RY=Math.round(700-1300*RS), RW=Math.round(2816*RS), RH=Math.round(1408*RS), CASA_PORTA=Math.round(RX0+302*RS), CASA_STRADA=963;
+const SEAT=[1405,1236], RS=165/650, RX0=Math.round(3456*1.4)+600, RY=Math.round(700-1300*RS), RW=Math.round(2816*RS), RH=Math.round(1408*RS), CASA_PORTA=Math.round(RX0+302*RS), CASA_STRADA=963;
 const GROUND=700, TALL=165, C=TALL/(H*S), SC=1.4, W=Math.round(3456*SC), BASE=GROUND-35, OY=Math.round(BASE-880*SC), ZMIN=BASE+22, ZMAX=Math.round(1135*SC+OY)-15, PQ={"F": 0.3, "s": 0.1064, "foot": [154.5, 374.4], "hole": [114.86999999999999, 87.89999999999999], "spout": [243.6, 205.2], "w": 317, "h": 375, "mw": 318, "mh": 72, "mhole": [284.46, 30.45]}, BAR=[107,160], DANNY_LINES=['Un penny, signorina, e le dico chi è passato stamattina.','Io qui vedo tutti. Quelli della pompa li conosco per nome.','Senza penny la scopa lavora e la bocca riposa.'];
 
 class Street extends Phaser.Scene{

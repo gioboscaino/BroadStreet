@@ -15,6 +15,7 @@ DIALOGHI.danny = {
     risposte: [
       { testo: '[Dagli un penny] «Avanti, sentiamo.»', costo: 1, va: 'pagato' },
       { testo: '«Che ci fai qui tutto il giorno?»', va: 'lavoro' },
+      { testo: '«Da dove vieni, tu? Non hai l\'accento di qui.»', va: 'casa' },
       { testo: '«Non ho soldi da buttare.»', va: 'niente' }
     ]
   },
@@ -24,6 +25,22 @@ DIALOGHI.danny = {
     risposte: [
       { testo: '[Dagli un penny] «Allora dimmi chi è passato.»', costo: 1, va: 'pagato' },
       { testo: '«Buon lavoro, Danny.»' }
+    ]
+  },
+
+  casa: {
+    dice: '«Da Cork. Siamo venuti con mia madre quando c\'era la fame, io avevo sei anni. Mio padre doveva raggiungerci con la nave dopo.» Spazza un po\' più forte. «Lei lava i panni dei signori a Golden Square. Io porto a casa i penny, quando ci sono.»',
+    risposte: [
+      { testo: '«E tuo padre?»', va: 'padre' },
+      { testo: '[Dagli un penny] «Tieni, per tua madre.»', costo: 1, va: 'pagato' }
+    ]
+  },
+
+  padre: {
+    dice: '«È ancora per mare, dice mia madre.» Alza le spalle. «Sono sei anni che è per mare. Deve essere una nave lentissima.»',
+    risposte: [
+      { testo: '[Dagli un penny] «Raccontami chi passa alla pompa.»', costo: 1, va: 'pagato' },
+      { testo: '«Mi dispiace, Danny.»' }
     ]
   },
 

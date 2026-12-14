@@ -6,27 +6,123 @@ DIALOGHI.tom = {
   nome: 'Tom Carter',
 
   inizio: {
-    dice: '«Te lo sei preso subito, eh.» Tom guarda lo scialle a quadri che Eliza ha sulle spalle.',
-    risposte: [
-      { testo: '«Era della mamma.»', va: 'mamma' },
-      { testo: '«Com\'è andata oggi, papà?»', va: 'lavoro' }
-    ]
-  },
-
-  mamma: {
-    dice: '«Lo portava anche d\'estate, come te adesso.» Si siede piano. «È stata l\'aria cattiva a portarcela via. Abitavamo sopra una conceria, e quel fetore entrava dappertutto. Per questo faccio questo lavoro: pulisco io la città, così a voi due non succede.»',
-    azione: 'siede',
-    nota: { id: 'tom_mamma', testo: 'Papà è convinto che la mamma sia morta per l\'aria cattiva: abitavano sopra una conceria. Per questo pulisce i pozzi neri.' },
+    dice: '«Ah, sei tu. Chiudi bene la porta, che dalle scale sale la puzza della cantina.» Tom si strofina le mani sui pantaloni. Sono ancora grigie di calce.',
     risposte: [
       { testo: '«Com\'è andata oggi?»', va: 'lavoro' },
-      { testo: '(Non dire niente)' }
+      { testo: '«Hai mangiato qualcosa?»', va: 'mangiato' },
+      { testo: '«Kit ha di nuovo una moneta in tasca.»', va: 'kit' },
+      { testo: '«Siediti, papà. Sei stanco.»', azione: 'siede', va: 'sedia' }
     ]
   },
 
   lavoro: {
-    dice: '«Una cantina in Silver Street, piena fino all\'orlo. Il signor Crane dice che se togliamo il marcio, la malattia non arriva.» Si versa da bere e brontola: il pane costa di più, la birra dell\'osteria è annacquata, e questo caldo. «Almeno l\'acqua è buona.»',
+    dice: '«Una cantina in Silver Street, piena fino all\'orlo. Tre giorni di lavoro, e il padrone di casa che stava sulla porta col fazzoletto sul naso a dirci di fare in fretta. Ned ha vomitato due volte.»',
     risposte: [
-      { testo: '«Riposati, papà.»', azione: 'siede' }
+      { testo: '«Il signor Crane com\'è?»', va: 'crane' },
+      { testo: '«E Ned come sta?»', va: 'ned' },
+      { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
+    ]
+  },
+
+  crane: {
+    dice: '«Parla bene, quello. Paga il sabato e non sbaglia mai un penny. Dice che se togliamo il marcio dalle cantine la malattia non arriva, e la gente di Soho dorme tranquilla.» Ci pensa un momento. «Una pala in mano non l\'ha mai tenuta. Ma la paga è buona, e di questi tempi non si sputa sopra a niente.»',
+    risposte: [
+      { testo: '«E Ned?»', va: 'ned' },
+      { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
+    ]
+  },
+
+  ned: {
+    dice: '«Tossisce, come sempre. Dice che è la polvere della calce. Io gli dico che è il gin.» Ride piano, poi smette. «È un brav\'uomo, Ned. Se un giorno mi succede qualcosa, andate da lui.»',
+    risposte: [
+      { testo: '«Non dire così.»', va: 'nondire' },
+      { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
+    ]
+  },
+
+  nondire: {
+    dice: '«Si dice per dire.» Tom ti dà un buffetto sulla guancia, con le dita che sanno di calce. «Sono duro come un mattone, io.»',
+    risposte: [
+      { testo: '«Siediti, almeno.»', azione: 'siede', va: 'sedia' }
+    ]
+  },
+
+  mangiato: {
+    dice: '«Pane e un\'aringa, da quel ladro del fornaio qui sotto. Il pane costa un penny in più della settimana scorsa, lo sai? E la birra dell\'osteria la allungano, ormai è più acqua che birra.» Si versa un bicchiere dal secchio e lo beve d\'un fiato. «Almeno l\'acqua è buona.»',
+    risposte: [
+      { testo: '«Domani ti preparo io qualcosa.»', va: 'domani' },
+      { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
+    ]
+  },
+
+  domani: {
+    dice: '«Tu domani hai le tue consegne. Non ti preoccupare per me.» Ti guarda. «Sei come tua madre. Lei mi preparava sempre il fagotto, anche quando non c\'era niente da metterci dentro.»',
+    risposte: [
+      { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
+    ]
+  },
+
+  kit: {
+    dice: '«Gliel\'ha data il signor Crane, stamattina. Gli ha anche detto che da grande può entrare nella squadra.» Tom scuote la testa. «Io non voglio che Kit finisca nelle cantine. Ma non diglielo, che ci resta male.»',
+    risposte: [
+      { testo: '«Cosa vuoi che faccia, allora?»', va: 'futuro' },
+      { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
+    ]
+  },
+
+  futuro: {
+    dice: '«Che impari a leggere bene, come te. Che trovi un lavoro all\'aperto, magari al mercato. Uno dove si vede il cielo.»',
+    risposte: [
+      { testo: '«Siediti, papà.»', azione: 'siede', va: 'sedia' }
+    ]
+  },
+
+  sedia: {
+    dice: 'Tom si lascia cadere sulla sedia e chiude gli occhi. «Questa l\'ha comprata tua madre, al mercato di Berwick Street. Diceva che un uomo che lavora sotto terra deve avere almeno una sedia con i braccioli.» Riapre gli occhi e guarda lo scialle a quadri sulle tue spalle. «Te lo sei preso subito, eh.»',
+    risposte: [
+      { testo: '«Era suo. Mi piace portarlo.»', va: 'mamma' },
+      { testo: '(Non dire niente)', va: 'silenzio' }
+    ]
+  },
+
+  silenzio: {
+    dice: 'Tom annuisce, come se avessi risposto. Per un po\' nella stanza si sente solo Kit che canticchia.',
+    risposte: [
+      { testo: '«Lo portava sempre, vero?»', va: 'mamma' },
+      { testo: '«Buonanotte, papà.»' }
+    ]
+  },
+
+  mamma: {
+    dice: '«Anche d\'estate. Diceva che le teneva caldo il cuore, figurati.» Tace. «Quando eri piccola stavamo sopra una conceria, a Bermondsey. Un fetore che ti entrava nei vestiti, nel pane, dappertutto. Tua madre ha cominciato a tossire l\'inverno dopo. Il medico ha detto che era l\'aria cattiva.»',
+    risposte: [
+      { testo: '«È per questo che fai questo lavoro?»', va: 'perche' },
+      { testo: '«Non è colpa tua, papà.»', va: 'colpa' }
+    ]
+  },
+
+  perche: {
+    dice: '«Già. Ho pensato: se le cantine e le fogne le pulisco io, l\'aria di Soho resta buona, e a voi due non succede.» Si gratta la barba. «Sciocchezze da vecchio. Però dormo meglio.»',
+    nota: { id: 'tom_mamma', testo: 'Papà è convinto che la mamma sia morta per l\'aria cattiva della conceria. Per questo pulisce cantine e pozzi neri.' },
+    risposte: [
+      { testo: '(Mettere su il bollitore)', va: 'te' },
+      { testo: '«Buonanotte, papà.»' }
+    ]
+  },
+
+  colpa: {
+    dice: '«Lo so.» Non sembra convinto. «Lo so.»',
+    nota: { id: 'tom_mamma', testo: 'Papà è convinto che la mamma sia morta per l\'aria cattiva della conceria. Per questo pulisce cantine e pozzi neri.' },
+    risposte: [
+      { testo: '(Mettere su il bollitore)', va: 'te' },
+      { testo: '«Buonanotte, papà.»' }
+    ]
+  },
+
+  te: {
+    dice: 'Mentre il bollitore comincia a brontolare, Tom ti guarda e sorride. «Il tè, come lei. Lo lasciava bollire finché il bollitore non fischiava come un treno. Io il tè non l\'ho mai capito.» Ti fa l\'occhiolino. «Ma a lei piaceva bollente, e a te pure.»',
+    risposte: [
+      { testo: '«Buonanotte, papà.»' }
     ]
   }
 };
