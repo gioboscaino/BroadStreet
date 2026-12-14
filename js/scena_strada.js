@@ -1,6 +1,6 @@
 const S=R.S, H=R.H, P=R.P, FX=200;
 const CLK={bottega1:['orologio1',207,330,34],bottega2:['orologio2',190,330,32],birreria2:['orologio3',315,600,40],birreria1:['orologio4',260,560,38],pub1:['orologio5',300,330,20]};
-const PERS={"kit1": {"w": 93, "h": 349, "cx": 41.0}, "kit2": {"w": 179, "h": 336, "cx": 116.5}, "kit3": {"w": 166, "h": 219, "cx": 77.5}, "tom1": {"w": 117, "h": 409, "cx": 51.0}, "tom2": {"w": 194, "h": 347, "cx": 112.0}, "tom3": {"w": 203, "h": 321, "cx": 52.0}};
+const PERS={"kit1": {"w": 93, "h": 349, "cx": 41.0}, "kit2": {"w": 179, "h": 336, "cx": 116.5}, "kit3": {"w": 166, "h": 219, "cx": 77.5}, "tom1": {"w": 117, "h": 409, "cx": 51.0}, "tom2": {"w": 194, "h": 347, "cx": 112.0}, "tom3": {"w": 203, "h": 321, "cx": 52.0}, "tom_c1": {"w": 698, "h": 1307, "cx": 298.0}, "tom_c2": {"w": 711, "h": 1314, "cx": 321.0}};
 // Casa Carter: the room painting (2816x1408 in its own pixels) sits to the right of the street; its floor row 1300 is at GROUND
 const SEAT=[1405,1236], RS=165/650, RX0=Math.round(3456*1.4)+600, RY=Math.round(700-1300*RS), RW=Math.round(2816*RS), RH=Math.round(1408*RS), CASA_PORTA=Math.round(RX0+302*RS), CASA_STRADA=963;
 const GROUND=700, TALL=165, C=TALL/(H*S), SC=1.4, W=Math.round(3456*SC), BASE=GROUND-35, OY=Math.round(BASE-880*SC), ZMIN=BASE+22, ZMAX=Math.round(1135*SC+OY)-15, PQ={"F": 0.3, "s": 0.1064, "foot": [154.5, 374.4], "hole": [114.86999999999999, 87.89999999999999], "spout": [243.6, 205.2], "w": 317, "h": 375, "mw": 318, "mh": 72, "mhole": [284.46, 30.45]}, BAR=[107,160], DANNY_LINES=['Un penny, signorina, e le dico chi è passato stamattina.','Io qui vedo tutti. Quelli della pompa li conosco per nome.','Senza penny la scopa lavora e la bocca riposa.'];
@@ -118,8 +118,9 @@ class Street extends Phaser.Scene{
         if(!instant){this.e.x=CASA_STRADA; this.gy=this.fy=GROUND; this.dir=-1;}}
       cam.startFollow(this.e,false,.09,.06); cam.centerOn(this.e.x,this.gy-80); this.save();};
     if(instant){go();return;} this.busy=true; cam.fadeOut(260,20,16,12); cam.once('camerafadeoutcomplete',()=>{go(); cam.fadeIn(320,20,16,12); this.busy=false;});}
-  npcDo(who,what){const n=this.npcs.find(q=>q.id===who); if(!n)return;
-    if(what==='siede'&&!n.seat){n.seat=true; n.sitT=0; this.casaSt.seduto=true; n.key=null; n.x=Math.round(RX0+SEAT[0]*RS)+25; n.hint.setPosition(n.x,Math.round(RY+SEAT[1]*RS)-160); n.img.setDepth(Math.round(RY+SEAT[1]*RS));}}           // Tom sits down in his armchair
+  npcDo(who,what,instant){const n=this.npcs.find(q=>q.id===who); if(!n)return;
+    if(what==='siede'&&!n.seat&&!n.walk&&!instant){n.walk={x0:n.x,y0:n.y,x1:Math.round(RX0+SEAT[0]*RS)+14,y1:Math.round(RY+SEAT[1]*RS),t:0}; this.casaSt.seduto=true; return;}   // walks to the table first
+    if(what==='siede'&&!n.seat){n.walk=null; n.seat=true; n.sitT=0; this.casaSt.seduto=true; n.key=null; n.x=Math.round(RX0+SEAT[0]*RS)+25; n.hint.setPosition(n.x,Math.round(RY+SEAT[1]*RS)-160); n.img.setDepth(Math.round(RY+SEAT[1]*RS));}}           // Tom sits down in his armchair
   frozen(){return !!(this.dlg||this.book||this.busy);}
   buildUI(){
     const F='"IM Fell English", Georgia, serif', ink='#2a2018', paper=0xefe3c8;
@@ -155,7 +156,7 @@ class Street extends Phaser.Scene{
   }
   save(){try{localStorage.setItem('broadstreet-partita',JSON.stringify({v:1,mem:this.mem,notes:this.notes,pennies:this.pennies,gameMin:this.gameMin,day:this.day,x:this.e.x,gy:this.gy,loc:this.loc,casa:this.casaSt}));}catch(e){}}
   restore(){try{const d=JSON.parse(localStorage.getItem('broadstreet-partita')||'null'); if(!d||d.v!==1)return;
-    this.notes=d.notes||[]; this.mem=d.mem||{}; this.pennies=d.pennies; this.gameMin=d.gameMin; this.day=d.day||0; this.e.x=d.x; this.gy=this.fy=d.gy; if(d.loc==='casa')this.setLoc('casa',true); if(d.casa){this.casaSt.bevuto=!!d.casa.bevuto; if(d.casa.seduto)this.npcDo('tom','siede');}}catch(e){}}
+    this.notes=d.notes||[]; this.mem=d.mem||{}; this.pennies=d.pennies; this.gameMin=d.gameMin; this.day=d.day||0; this.e.x=d.x; this.gy=this.fy=d.gy; if(d.loc==='casa')this.setLoc('casa',true); if(d.casa){this.casaSt.bevuto=!!d.casa.bevuto; if(d.casa.seduto)this.npcDo('tom','siede',true);}}catch(e){}}
   stamp(){const h=Math.floor(this.gameMin/60)%24, m=Math.floor(this.gameMin%60); return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
   note(id,text){if(this.notes.some(n=>n.id===id))return; this.notes.push({id,text,when:DAYS[this.day]+', '+this.stamp()});
     this.save(); this.toast.setText('✎ annotato nel taccuino'); this.tweens.killTweensOf(this.toast); this.toast.setAlpha(1); this.tweens.add({targets:this.toast,alpha:0,delay:1800,duration:700});}
@@ -184,11 +185,9 @@ class Street extends Phaser.Scene{
     let y=537+this.dBox[2].height+10; this.dChoices.forEach((c,i)=>{const o=d.opts[i]; c.setText(o?(i+1)+'. '+o.t:''); c.setY(y); if(o)y+=c.height+3;});
     d.sel=0; d.cur=n; this.showDlg(true); this.markSel();}
   markSel(){this.dChoices.forEach((c,i)=>c.setColor(i===this.dlg.sel?'#2a2018':'#7a6550').setFontStyle(i===this.dlg.sel?'bold':''));}
-  tomSiedeDaSolo(){const n=this.npcs.find(q=>q.id==='tom'); if(!n||n.seat)return;
-    this.tweens.add({targets:n.img,alpha:0,duration:280,onComplete:()=>{this.npcDo('tom','siede'); this.tweens.add({targets:n.img,alpha:1,duration:380});}});}
   choose(i){const d=this.dlg, o=d.opts[i]; if(!o)return; this.pennies-=o.costo; if(o.azione)this.npcDo(d.who,o.azione);
     if(d.who==='kit'&&!this.casaSt.seduto){this.kitQ=(this.kitQ||0)+1; this.kitSitAt=this.kitSitAt||(Math.random()<.5?2:3);   // at Eliza's 2nd or 3rd answer
-      if(this.kitQ>=this.kitSitAt){this.tomSiedeDaSolo();}}
+      if(this.kitQ>=this.kitSitAt){this.npcDo('tom','siede');}}
     this.save();
     if(o.go){d.node=o.go; this.renderDlg();} else this.endTalk();}
   eye(on){this.eyeOn=on; this.eyeLast=undefined; this.eyeTag.setVisible(on); this.eyeVig.setVisible(on); if(!on)this.eyeTxt.setVisible(false);}
@@ -241,6 +240,10 @@ class Street extends Phaser.Scene{
     for(const n of this.npcs){ // people at home
       const dx=this.e.x-n.x, near=this.loc==='casa'&&Math.abs(dx)<(n.near?80:60)&&!this.air; n.near=near;
       const talking=this.dlg&&this.dlg.who===n.id; if(near||talking){if(dx>20)n.face=1; else if(dx<-20)n.face=-1;}
+      if(n.walk){const w=n.walk, dt4=Math.min(dms/1000,.05), L=Math.hypot(w.x1-w.x0,w.y1-w.y0), dur=Math.max(.6,L/42); w.t=Math.min(1,w.t+dt4/dur);
+        const u=w.t, x=w.x0+(w.x1-w.x0)*u, y=w.y0+(w.y1-w.y0)*u, ph=w.t*dur/.32, key=Math.floor(ph)%2?'tom_c2':'tom_c1', I=PERS[key], sc=182/I.h;
+        n.x=Math.round(x); n.key=key; n.img.setTexture(key).setOrigin(I.cx/I.w,1).setScale(sc,sc).setPosition(x,y-Math.abs(Math.sin(ph*Math.PI))*1.6).setDepth(Math.round(y));
+        n.hint.setVisible(false); if(w.t>=1)this.npcDo('tom','siede',true); continue;}
       const play=n.id==='kit'&&this.dlg&&this.dlg.who==='tom';
       if(n.seat){n.face=-1; const st=this.casaSt;
         if(PERS.tom4&&!st.bevuto&&this.loc==='casa'){n.sitT+=Math.min(dms/1000,.05); if(n.sitT>8&&!n.drinkT){n.drinkT=3.2; this.mugGone.setVisible(true);}
